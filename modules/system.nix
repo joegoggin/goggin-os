@@ -6,5 +6,6 @@
     ./fonts/system.nix
     ./hyprland/system.nix
     ./git/system.nix
+    ./nano/system.nix
   ];
 }

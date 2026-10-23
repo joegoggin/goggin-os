@@ -14,7 +14,7 @@ and machine workarounds stay in a separate local flake outside Git.
   System files use NixOS options; user files use Home Manager options.
 - Git, GitHub CLI, Neovim, Foot, Fuzzel, and clipboard utilities have their own
   feature directories. Git remains available system-wide for bootstrapping.
-  Neovim is the user editor; Nano is not installed by this configuration.
+  Neovim is the user editor; `modules/nano/system.nix` disables NixOS's default Nano installation.
 - Nix features, Home Manager integration, and fonts have dedicated system modules.
 - `flake.lock` pins dependencies; Home Manager follows the system Nixpkgs input.
 
