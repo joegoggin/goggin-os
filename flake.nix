@@ -11,11 +11,9 @@
 
   outputs = { home-manager, ... }: {
     nixosModules.default = { ... }: {
-      imports = [ home-manager.nixosModules.home-manager ./modules ];
-      home-manager.useGlobalPkgs = true;
-      home-manager.useUserPackages = true;
+      imports = [ home-manager.nixosModules.home-manager ./modules/system.nix ];
     };
 
-    homeManagerModules.default = import ./home;
+    homeManagerModules.default = import ./modules/user.nix;
   };
 }
