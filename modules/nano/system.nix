@@ -1,4 +1,4 @@
-{ ... }:
+{ pkgs, ... }:
 {
-  programs.nano.enable = false;
+  environment.systemPackages = [ pkgs.nano ];
 }
