@@ -8,32 +8,30 @@ and machine workarounds stay in a separate local flake outside Git.
 
 - `nixosModules.default` enables shared system configuration and Home Manager integration.
 - `homeManagerModules.default` configures a locally selected user.
-- `modules/system.nix` collects system modules through explicit imports.
-- `modules/user.nix` collects user modules through explicit imports.
-- Each feature owns a directory containing `system.nix`, `user.nix`, or both.
-  System files use NixOS options; user files use Home Manager options.
-- Git, GitHub CLI, Neovim, Foot, Fuzzel, and clipboard utilities have their own
-  feature directories. Git remains available system-wide for bootstrapping.
-  Git and Nano remain available system-wide; Neovim is managed for the user.
-- Nix features, Home Manager integration, and fonts have dedicated system modules.
+- `modules/system.nix` owns system packages, fonts, Nix settings, and Home Manager integration.
+- `modules/user.nix` owns user application enablement and package-only utilities.
+- `modules/hyprland/` contains substantive desktop configuration, split by responsibility.
 - `flake.lock` pins dependencies; Home Manager follows the system Nixpkgs input.
 
-Hyprland is co-located in `modules/hyprland/`:
+```text
+modules/
+  system.nix
+  user.nix
+  hyprland/
+    system.nix       # System enablement, UWSM, XWayland
+    user.nix         # Home Manager entrypoint and imports
+    appearance.nix   # Gaps, borders, background preferences
+    layout.nix       # Window layout
+    input.nix        # Shared input behavior
+    monitors.nix     # Output configuration
+    keymaps.nix      # Bindings, workspace generation, helpers
+    startup.nix      # Startup actions
+```
 
-| File | Responsibility |
-| --- | --- |
-| `system.nix` | System enablement, UWSM, XWayland |
-| `user.nix` | Home Manager entrypoint and explicit feature imports |
-| `appearance.nix` | Gaps, borders, background preferences |
-| `layout.nix` | Window layout |
-| `input.nix` | Shared input behavior |
-| `monitors.nix` | Output configuration |
-| `keymaps.nix` | Bindings, workspace generation, binding helpers |
-| `startup.nix` | Startup actions |
-
-Other applications get responsibility files such as `keymaps.nix` when they
-acquire corresponding settings. The shared modules create no accounts or
-Home Manager users. Personal and hardware settings stay in the local flake.
+Git and Nano remain available system-wide. Git, GitHub CLI, Neovim, Foot,
+Fuzzel, and clipboard tools are managed for the selected user. The shared
+modules create no accounts or Home Manager users. Personal and hardware
+settings stay in the local flake.
 
 ## Local integration
 
@@ -150,9 +148,13 @@ and [NixOS manual](https://nixos.org/manual/nixos/stable/).
 
 ## Adding application configuration
 
-Keep each application under `modules/<application>/`. Use `system.nix` for
-NixOS-level responsibilities and `user.nix` for Home Manager responsibilities.
-Import responsibility files from the relevant entrypoint, then register that
-entrypoint in `modules/system.nix` or `modules/user.nix`. Keep imports explicit.
-The two public flake exports remain the supported integration points for local
-configurations; internal file moves require no local option changes.
+Add system installations to `environment.systemPackages` in `modules/system.nix`.
+Add user package-only utilities to `home.packages` in `modules/user.nix`.
+Keep `programs.*.enable` in `user.nix` when Home Manager manages application
+configuration or integration as well as installing the program.
+
+Create a feature directory only when an application has substantive configuration
+beyond installation or basic enablement. Use `system.nix` and/or `user.nix` as
+entrypoints, with responsibility files such as `keymaps.nix` where useful.
+Import its entrypoint from the relevant central file. Keep imports explicit.
+The public flake exports remain the integration points for local configurations.

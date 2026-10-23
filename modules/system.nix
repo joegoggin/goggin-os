@@ -1,11 +1,12 @@
-{ ... }:
+{ pkgs, ... }:
 {
-  imports = [
-    ./nix/system.nix
-    ./home-manager/system.nix
-    ./fonts/system.nix
-    ./hyprland/system.nix
-    ./git/system.nix
-    ./nano/system.nix
-  ];
+  imports = [ ./hyprland/system.nix ];
+
+  nix.settings.experimental-features = [ "nix-command" "flakes" ];
+
+  home-manager.useGlobalPkgs = true;
+  home-manager.useUserPackages = true;
+
+  environment.systemPackages = with pkgs; [ git nano ];
+  fonts.packages = with pkgs; [ dejavu_fonts ];
 }
