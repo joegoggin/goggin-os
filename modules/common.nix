@@ -1,6 +1,5 @@
 { pkgs, ... }:
 {
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
-
-  environment.systemPackages = with pkgs; [ git nano neovim gh ];
+  environment.systemPackages = with pkgs; [ git nano ];
 }
