@@ -292,32 +292,30 @@
       # in a buffer. It affects their displayed width; expandtab separately
       # controls whether new indentation uses spaces.
       tabstop = 4;
+
+      # Suppress insert-mode completion status messages (:help 'shortmess').
+      #
+      # The c flag hides messages such as completion match counts. This full
+      # value includes the current default flags plus c; future default
+      # changes must be incorporated explicitly.
+      shortmess = "ltToOCFc";
+
+      # Allow selected movement keys to cross lines (:help 'whichwrap').
+      #
+      # Left/Right can cross lines in Normal and Visual modes (< and >), and
+      # Insert and Replace modes ([ and ]). Normal/Visual h and l can also
+      # cross lines. For example, l at the end of a line moves to the next.
+      # The full value retains the default b and s flags for Backspace and
+      # Space; future default changes must be incorporated explicitly.
+      whichwrap = "b,s,<,>,[,],h,l";
+
+      # Treat hyphens as keyword characters (:help 'iskeyword').
+      #
+      # Word motions and * searches treat foo-bar as one keyword. This full
+      # value retains the current default letter, digit, and underscore
+      # definitions and adds the hyphen. Future default changes must be
+      # incorporated explicitly; filetype settings can still override it.
+      iskeyword = "@,48-57,_,192-255,-";
     };
-
-    extraConfigLua = ''
-      -- Suppress insert-mode completion messages such as match counts
-      -- (:help 'shortmess').
-      --
-      -- The c flag hides insert-mode completion status messages, such as
-      -- match counts. Appending it retains the other message flags already
-      -- configured.
-      vim.opt.shortmess:append("c")
-
-      -- Let arrow keys and h/l cross line boundaries in their applicable
-      -- modes (:help 'whichwrap').
-      --
-      -- Allows Left/Right to cross lines in Normal and Visual modes (< and
-      -- >), and Insert and Replace modes ([ and ]). Also allows Normal/Visual
-      -- h and l to cross lines; existing flags remain enabled.
-      vim.opt.whichwrap:append("<,>,[,],h,l")
-
-      -- Treat hyphens as part of words for motions and keyword-based
-      -- operations (:help 'iskeyword').
-      --
-      -- Adds the hyphen to the characters considered part of a keyword. For
-      -- example, word motions and * searches treat foo-bar as one keyword
-      -- rather than two separate words.
-      vim.opt.iskeyword:append("-")
-    '';
   };
 }
