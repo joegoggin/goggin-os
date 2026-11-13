@@ -81,13 +81,12 @@
       };
     }
 
-    # Split, close, wrap, and resize windows
-    # :help windows and :help :resize
+    # Split windows
+    # :help :vsplit and :help :split
     #
-    # Space wv creates a vertical split and Space wh creates a horizontal
-    # split. Space wc closes the window; Space ww toggles visual wrapping in
-    # that window only. The -, =, _, and + keys resize by five columns or
-    # rows, replacing their usual Normal-mode commands.
+    # Space wv opens a vertical split; Space wh opens a horizontal split.
+    # The splitright and splitbelow options place new windows to the right
+    # and below the current window, respectively.
     {
       mode = "n";
       key = "<leader>wv";
@@ -106,6 +105,12 @@
         remap = false;
       };
     }
+
+    # Close window
+    # :help CTRL-W_c
+    #
+    # Space wc closes the current window without quitting other windows.
+    # Neovim refuses to close the last window this way; use Space q to quit.
     {
       mode = "n";
       key = "<leader>wc";
@@ -115,6 +120,13 @@
         remap = false;
       };
     }
+
+    # Toggle wrapping
+    # :help 'wrap'
+    #
+    # Space ww toggles visual wrapping in the current window only. Long
+    # buffer lines can occupy multiple screen rows without inserting newlines
+    # into the file or changing wrapping in other windows.
     {
       mode = "n";
       key = "<leader>ww";
@@ -124,6 +136,14 @@
         remap = false;
       };
     }
+
+    # Resize windows
+    # :help :resize
+    #
+    # The - and = keys decrease and increase width by five columns. The _ and
+    # + keys decrease and increase height by five rows. These replace their
+    # usual Normal-mode commands; available screen space and minimum window
+    # sizes can limit how far a window can resize.
     {
       mode = "n";
       key = "-";
