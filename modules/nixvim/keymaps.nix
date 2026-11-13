@@ -1,13 +1,12 @@
 { ... }:
 {
   programs.nixvim.keymaps = [
-    # Save and quit
+    # Save file
     # :help vim.lsp.buf.format() and :help :write
     #
     # Ctrl+S runs LSP formatting, then force-writes the file with :w!. A
     # formatter requires an attached LSP client; this mapping does not install
-    # one. Space q closes the current window; Space Q quits all windows.
-    # Neither quit mapping discards unsaved changes.
+    # one. Saving leaves the current window and editor open.
     {
       mode = "n";
       key = "<c-s>";
@@ -17,6 +16,12 @@
         remap = false;
       };
     }
+
+    # Quit
+    # :help :quit and :help :quitall
+    #
+    # Space q closes the current window; Space Q quits all windows. Neither
+    # mapping saves changes or force-discards unsaved work.
     {
       mode = "n";
       key = "<leader>q";
