@@ -4,13 +4,38 @@
     # Save file
     # :help vim.lsp.buf.format() and :help :write
     #
-    # Ctrl+S runs LSP formatting, then force-writes the file with :w!. A
-    # formatter requires an attached LSP client; this mapping does not install
-    # one. Saving leaves the current window and editor open.
+    # Ctrl+S formats synchronously, then force-writes the file with :w!.
+    # Prefer an available standalone formatter registered through none-ls;
+    # otherwise use an attached language server. With no formatter, just save.
+    # Saving leaves the current window and editor open.
     {
       mode = "n";
       key = "<c-s>";
-      action = "<cmd>lua vim.lsp.buf.format()<cr><cmd>w!<cr>";
+      action.__raw = ''
+        function()
+          local bufnr = vim.api.nvim_get_current_buf()
+          local clients = vim.lsp.get_clients({
+            bufnr = bufnr,
+            method = "textDocument/formatting",
+          })
+          local sources = require("null-ls.sources").get_available(
+            vim.bo[bufnr].filetype, require("null-ls").methods.FORMATTING
+          )
+          local prefer_none_ls = #sources > 0 and vim.iter(clients):any(function(client)
+            return client.name == "null-ls"
+          end)
+          if #clients > 0 then
+            vim.lsp.buf.format({
+              bufnr = bufnr,
+              async = false,
+              filter = function(client)
+                return not prefer_none_ls or client.name == "null-ls"
+              end,
+            })
+          end
+          vim.cmd("write!")
+        end
+      '';
       options = {
         desc = "Save File";
         remap = false;
