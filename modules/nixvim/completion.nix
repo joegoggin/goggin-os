@@ -22,6 +22,7 @@
             enable = true;
             autoEnableSources = true;
             settings = {
+
                 # Match the existing popup behavior (:help cmp-config.completion).
                 # Keep candidates unselected until navigation or Enter confirmation.
                 completion.completeopt = "menu,menuone,preview,noselect";
@@ -36,10 +37,6 @@
                 # normal Tab behavior. Shift+Tab navigates backward or falls through.
                 mapping.__raw = ''
                     cmp.mapping.preset.insert({
-                      ["<C-b>"] = cmp.mapping.scroll_docs(-4),
-                      ["<C-f>"] = cmp.mapping.scroll_docs(4),
-                      ["<C-o>"] = cmp.mapping.complete(),
-                      ["<C-e>"] = cmp.mapping.abort(),
                       ["<CR>"] = cmp.mapping.confirm({ select = true }),
                       ["<C-Space>"] = cmp.mapping(cmp.mapping.complete(), { "i", "c" }),
                       ["<Tab>"] = cmp.mapping(function(fallback)
