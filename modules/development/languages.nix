@@ -1,21 +1,23 @@
 { pkgs, ... }:
 {
-  # Language runtimes belong to the system, independently of any editor.
-  # Versions follow the pinned Nixpkgs revision; project libraries remain
-  # managed by each project's dependency files or development shell.
+  # Shared compilers, interpreters, and build tools for development.
+  # Versions follow the pinned Nixpkgs revision. Manage project-specific
+  # libraries through dependency files or a project development shell.
   environment.systemPackages = with pkgs; [
-    # Node provides JavaScript and npm; TypeScript provides tsc and tsserver.
+    # Run JavaScript with Node, manage packages with npm, and compile
+    # TypeScript with tsc.
     nodejs
     typescript
 
     # Python supplies the interpreter and standard library, including venv.
     python3
 
-    # LuaRocks manages project Lua dependencies; Neovim keeps its own LuaJIT.
+    # Run Lua programs and manage Lua packages with LuaRocks.
     lua
     luarocks
 
-    # Cargo builds Rust projects; rustfmt is also used by leptosfmt.
+    # Compile Rust programs, manage projects with Cargo, and format code
+    # with rustfmt.
     rustc
     cargo
     rustfmt
@@ -26,11 +28,11 @@
     elixir
     erlang
 
-    # The Sass compiler is separate from the Some Sass language server.
+    # Compile Sass and SCSS stylesheets to CSS.
     dart-sass
   ];
 
-  # rust-analyzer uses standard-library sources for navigation and analysis.
-  # Match the sources to the system toolchain rather than downloading them.
+  # Make the matching Rust standard-library sources available to tools
+  # that need to inspect or build against them.
   environment.variables.RUST_SRC_PATH = "${pkgs.rustPlatform.rustLibSrc}";
 }
