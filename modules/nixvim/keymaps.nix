@@ -181,16 +181,18 @@
       };
     }
 
-    # Move between splits
-    # :help window-move-cursor
+    # Move between splits and tmux panes
+    # :help tmux-navigator and :help window-move-cursor
     #
-    # Ctrl+H/J/K/L moves focus left, down, up, or right. These replace their
-    # built-in Normal-mode actions, including Ctrl+L redraw; the other modes
-    # keep their own mappings.
+    # Ctrl+H/J/K/L moves left, down, up, or right through Neovim splits. When
+    # Neovim runs inside tmux on the same machine, the plugin can continue
+    # into neighboring tmux panes. Over SSH without remote tmux, movement
+    # stays within Neovim; the outer tmux must forward these keys through SSH.
+    # These replace built-in Normal-mode actions, including Ctrl+L redraw.
     {
       mode = "n";
       key = "<c-h>";
-      action = "<c-w>h";
+      action = "<cmd>TmuxNavigateLeft<cr>";
       options = {
         desc = "Focus Split Left";
         remap = false;
@@ -199,7 +201,7 @@
     {
       mode = "n";
       key = "<c-j>";
-      action = "<c-w>j";
+      action = "<cmd>TmuxNavigateDown<cr>";
       options = {
         desc = "Focus Split Below";
         remap = false;
@@ -208,7 +210,7 @@
     {
       mode = "n";
       key = "<c-k>";
-      action = "<c-w>k";
+      action = "<cmd>TmuxNavigateUp<cr>";
       options = {
         desc = "Focus Split Above";
         remap = false;
@@ -217,7 +219,7 @@
     {
       mode = "n";
       key = "<c-l>";
-      action = "<c-w>l";
+      action = "<cmd>TmuxNavigateRight<cr>";
       options = {
         desc = "Focus Split Right";
         remap = false;
