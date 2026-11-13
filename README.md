@@ -10,6 +10,7 @@ and machine workarounds stay in a separate local flake outside Git.
 - `homeManagerModules.default` configures a locally selected user.
 - `modules/system.nix` owns system packages, fonts, Nix settings, and Home Manager integration.
 - `modules/user.nix` owns user application enablement and package-only utilities.
+- `modules/nixvim.nix` enables Nixvim and is the entrypoint for future Neovim settings.
 - `modules/hyprland/` contains substantive desktop configuration, split by responsibility.
 - `flake.lock` pins dependencies; Home Manager follows the system Nixpkgs input.
 
@@ -17,6 +18,7 @@ and machine workarounds stay in a separate local flake outside Git.
 modules/
   system.nix
   user.nix
+  nixvim.nix        # Nixvim enablement and future editor settings
   hyprland/
     system.nix       # System enablement, UWSM, XWayland
     user.nix         # Home Manager entrypoint and imports
@@ -105,7 +107,13 @@ Personal keyboard settings and VM rendering changes override
 locally. Keep those choices out of the shared module. For example, a local VM
 can disable animations by setting that attribute's `animations.enabled` to false.
 
-Foot, Fuzzel, Git, GitHub CLI, and Neovim settings go under their `programs.*`
+Neovim is managed through Nixvim. Add future editor settings under
+`programs.nixvim` in `modules/nixvim.nix`; the initial setup only enables Nixvim,
+with no custom plugins, themes, keymaps, or editor preferences. Nixvim uses its
+`nixos-26.05` branch and retains its own Nixpkgs pin. Apply editor changes using
+the same commit, local input update, and NixOS rebuild workflow above.
+
+Foot, Fuzzel, Git, and GitHub CLI settings go under their `programs.*`
 Home Manager options. Put personal application settings in the local account's
 Home Manager configuration. Clipboard tools use `home.packages`.
 
