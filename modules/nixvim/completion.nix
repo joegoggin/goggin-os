@@ -2,75 +2,92 @@
 {
     programs.nixvim.plugins = {
         # Load VS Code-style snippets from friendly-snippets (:help luasnip).
-        # LuaSnip also expands snippets returned by a language server.
+        # Blink uses LuaSnip to expand accepted snippets and jump through their
+        # placeholders, so existing snippet definitions remain available.
         friendly-snippets.enable = true;
         luasnip = {
             enable = true;
             fromVscode = [ { } ];
         };
 
-        # Add completion-kind icons and shorten long labels (:help lspkind).
-        lspkind = {
+        blink-cmp = {
             enable = true;
+
+            # Blink registers native LSP capabilities automatically on Neovim
+            # 0.11 and newer. Do not also enable Nixvim's legacy LSP hook.
+            setupLspCapabilities = false;
+
             settings = {
-                maxwidth = 50;
-                ellipsis_char = "...";
-            };
-        };
+                # Completion keys (:help blink-cmp-config-keymap).
+                # Use only these four bindings. Enter accepts the selected item
+                # or the first candidate, and otherwise inserts a normal newline.
+                # Ctrl+Space opens completion. Tab and Shift+Tab first navigate
+                # the menu, then snippet placeholders, then fall back normally.
+                keymap = {
+                    preset = "none";
+                    "<CR>" = [
+                        "select_and_accept"
+                        "fallback"
+                    ];
+                    "<C-Space>" = [ "show" ];
+                    "<Tab>" = [
+                        "select_next"
+                        "snippet_forward"
+                        "fallback"
+                    ];
+                    "<S-Tab>" = [
+                        "select_prev"
+                        "snippet_backward"
+                        "fallback"
+                    ];
+                };
 
-        cmp = {
-            enable = true;
-            autoEnableSources = true;
-            settings = {
+                # Snippets (:help blink-cmp-config-snippets).
+                # Accept snippets from the menu, or use Tab on an expandable
+                # LuaSnip trigger when the menu is closed. The built-in LuaSnip
+                # preset handles expansion and placeholder jumps without callbacks.
+                snippets.preset = "luasnip";
+                sources = {
+                    default = [
+                        "lsp"
+                        "snippets"
+                        "buffer"
+                        "path"
+                    ];
+                    # Keep buffer suggestions alongside language-server results.
+                    providers.lsp.fallbacks = [ ];
+                };
 
-                # Match the existing popup behavior (:help cmp-config.completion).
-                # Keep candidates unselected until navigation or Enter confirmation.
-                completion.completeopt = "menu,menuone,preview,noselect";
-                snippet.expand = ''
-                    function(args) require("luasnip").lsp_expand(args.body) end
-                '';
+                # Menu selection (:help blink-cmp-config-completion).
+                # Wait for explicit navigation or acceptance before selecting or
+                # inserting text. Show documentation when a candidate is chosen.
+                completion = {
+                    list.selection = {
+                        preselect = false;
+                        auto_insert = false;
+                    };
+                    documentation.auto_show = true;
 
-                # Completion keys (:help cmp-mapping).
-                # Ctrl+B/F scroll documentation, Ctrl+O/Space opens completion,
-                # Ctrl+E aborts, and Enter confirms (selecting a candidate if needed).
-                # Tab prefers popup navigation, then snippet expansion/jumps, then
-                # normal Tab behavior. Shift+Tab navigates backward or falls through.
-                mapping.__raw = ''
-                    cmp.mapping.preset.insert({
-                      ["<CR>"] = cmp.mapping.confirm({ select = true }),
-                      ["<C-Space>"] = cmp.mapping(cmp.mapping.complete(), { "i", "c" }),
-                      ["<Tab>"] = cmp.mapping(function(fallback)
-                        local luasnip = require("luasnip")
-                        if cmp.visible() then
-                          cmp.select_next_item()
-                        elseif luasnip.expandable() then
-                          luasnip.expand()
-                        elseif luasnip.expand_or_jumpable() then
-                          luasnip.expand_or_jump()
-                        else
-                          fallback()
-                        end
-                      end, { "i", "s" }),
-                      ["<S-Tab>"] = cmp.mapping(function(fallback)
-                        if cmp.visible() then
-                          cmp.select_prev_item()
-                        elseif require("luasnip").jumpable(-1) then
-                          require("luasnip").jump(-1)
-                        else
-                          fallback()
-                        end
-                      end, { "i", "s" }),
-                    })
-                '';
+                    # Use Blink's own kind icons and truncate labels at 50
+                    # columns. Accepting a function does not insert extra brackets.
+                    menu.draw.components.label = {
+                        width.max = 50;
+                        ellipsis = true;
+                    };
+                    accept.auto_brackets.enabled = false;
+                };
 
-                # Install each source through Nix; no runtime package manager is needed.
-                # The order matches the standard sources in the current Lua config.
-                sources = [
-                    { name = "nvim_lsp"; }
-                    { name = "luasnip"; }
-                    { name = "buffer"; }
-                    { name = "path"; }
-                ];
+                # Nix supplies the compiled matcher for this system. Do not
+                # download executables or switch implementations at runtime.
+                fuzzy = {
+                    implementation = "rust";
+                    prebuilt_binaries.download = false;
+                };
+
+                # Keep completion scoped to editing buffers rather than adding
+                # another set of mappings to command-line or terminal mode.
+                cmdline.enabled = false;
+                term.enabled = false;
             };
         };
     };

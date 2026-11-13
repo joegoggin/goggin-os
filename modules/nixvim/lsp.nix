@@ -6,11 +6,8 @@
         plugins.lspconfig.enable = true;
 
         lsp.servers = {
-            # Advertise completion and snippet support to every language server.
-            # The corresponding nvim-cmp source is enabled in completion.nix.
-            "*".config.capabilities.__raw = ''
-                require("cmp_nvim_lsp").default_capabilities()
-            '';
+            # Blink registers shared completion capabilities automatically.
+            # Server-specific configuration stays independent of the UI plugin.
 
             # Lua and web development. Prisma is intentionally excluded.
             lua_ls.enable = true;
