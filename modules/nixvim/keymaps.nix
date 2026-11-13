@@ -1,0 +1,731 @@
+{ ... }:
+{
+  programs.nixvim.keymaps = [
+    # Save and quit
+    # :help vim.lsp.buf.format() and :help :write
+    #
+    # Ctrl+S runs LSP formatting, then force-writes the file with :w!. A
+    # formatter requires an attached LSP client; this mapping does not install
+    # one. Space q closes the current window; Space Q quits all windows.
+    # Neither quit mapping discards unsaved changes.
+    {
+      mode = "n";
+      key = "<c-s>";
+      action = "<cmd>lua vim.lsp.buf.format()<cr><cmd>w!<cr>";
+      options = {
+        desc = "Save File";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "<leader>q";
+      action = "<cmd>q<cr>";
+      options = {
+        desc = "Quit";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "<leader>Q";
+      action = "<cmd>qa<cr>";
+      options = {
+        desc = "Quit All";
+        remap = false;
+      };
+    }
+
+    # Leave Insert or Visual mode
+    # :help mapmode-i and :help mapmode-v
+    #
+    # Type jk to return to Normal mode. Because j begins a mapping, Neovim
+    # waits up to timeoutlen for the k; this also means typing jk as ordinary
+    # text triggers Escape.
+    {
+      mode = "i";
+      key = "jk";
+      action = "<esc>";
+      options = {
+        desc = "Escape";
+        remap = false;
+      };
+    }
+    {
+      mode = "v";
+      key = "jk";
+      action = "<esc>";
+      options = {
+        desc = "Escape";
+        remap = false;
+      };
+    }
+
+    # Clear search highlighting
+    # :help :nohlsearch
+    #
+    # Space h clears the currently highlighted search matches. The search
+    # pattern and hlsearch setting remain available for later searches.
+    {
+      mode = "n";
+      key = "<leader>h";
+      action = ":nohlsearch<CR>";
+      options = {
+        desc = "Stop Search";
+        remap = false;
+      };
+    }
+
+    # Split, close, wrap, and resize windows
+    # :help windows and :help :resize
+    #
+    # Space wv creates a vertical split and Space wh creates a horizontal
+    # split. Space wc closes the window; Space ww toggles visual wrapping in
+    # that window only. The -, =, _, and + keys resize by five columns or
+    # rows, replacing their usual Normal-mode commands.
+    {
+      mode = "n";
+      key = "<leader>wv";
+      action = "<cmd>vsplit<cr>";
+      options = {
+        desc = "Vertical Split";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "<leader>wh";
+      action = "<cmd>split<cr>";
+      options = {
+        desc = "Horizontal Split";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "<leader>wc";
+      action = "<c-w>c";
+      options = {
+        desc = "Close Window";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "<leader>ww";
+      action = "<cmd>setlocal wrap!<cr>";
+      options = {
+        desc = "Toggle Wrap";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "-";
+      action = "<cmd>vertical resize -5<cr>";
+      options = {
+        desc = "Decrease Window Width";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "=";
+      action = "<cmd>vertical resize +5<cr>";
+      options = {
+        desc = "Increase Window Width";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "_";
+      action = "<cmd>resize -5<cr>";
+      options = {
+        desc = "Decrease Window Height";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "+";
+      action = "<cmd>resize +5<cr>";
+      options = {
+        desc = "Increase Window Height";
+        remap = false;
+      };
+    }
+
+    # Move between splits
+    # :help window-move-cursor
+    #
+    # Ctrl+H/J/K/L moves focus left, down, up, or right. These replace their
+    # built-in Normal-mode actions, including Ctrl+L redraw; the other modes
+    # keep their own mappings.
+    {
+      mode = "n";
+      key = "<c-h>";
+      action = "<c-w>h";
+      options = {
+        desc = "Focus Split Left";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "<c-j>";
+      action = "<c-w>j";
+      options = {
+        desc = "Focus Split Below";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "<c-k>";
+      action = "<c-w>k";
+      options = {
+        desc = "Focus Split Above";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "<c-l>";
+      action = "<c-w>l";
+      options = {
+        desc = "Focus Split Right";
+        remap = false;
+      };
+    }
+
+    # Change text without replacing copied text
+    # :help quote_ and :help text-objects
+    #
+    # The black-hole register ("_) discards text removed by these mappings,
+    # preserving the unnamed register and system clipboard. For example, ci"
+    # replaces text inside double quotes without losing an earlier yank. Only
+    # the listed change commands are remapped.
+    {
+      mode = "n";
+      key = "cc";
+      action = "\"_cc";
+      options = {
+        desc = "Change Line";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "cw";
+      action = "\"_cw";
+      options = {
+        desc = "Change Word";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "ci{";
+      action = "\"_ci{";
+      options = {
+        desc = "Change Inside {}";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "ci[";
+      action = "\"_ci[";
+      options = {
+        desc = "Change Inside []";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "ci<";
+      action = "\"_ci<";
+      options = {
+        desc = "Change Inside <>";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "ci(";
+      action = "\"_ci(";
+      options = {
+        desc = "Change Inside ()";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "ci\"";
+      action = "\"_ci\"";
+      options = {
+        desc = "Change Inside \"\"";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "ci`";
+      action = "\"_ci`";
+      options = {
+        desc = "Change Inside ``";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "ci'";
+      action = "\"_ci'";
+      options = {
+        desc = "Change Inside ''";
+        remap = false;
+      };
+    }
+    {
+      mode = "v";
+      key = "c";
+      action = "\"_c";
+      options = {
+        desc = "Change Selection";
+        remap = false;
+      };
+    }
+
+    # Delete text without replacing copied text
+    # :help quote_ and :help deleting
+    #
+    # These Normal and Visual mappings send deleted text to the black-hole
+    # register. For example, dd removes a line while keeping previously copied
+    # text available for p. Other delete commands retain their built-in
+    # register behavior.
+    {
+      mode = "n";
+      key = "dd";
+      action = "\"_dd";
+      options = {
+        desc = "Delete Line";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "d$";
+      action = "\"_d$";
+      options = {
+        desc = "Delete Rest of Line";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "dw";
+      action = "\"_dw";
+      options = {
+        desc = "Delete Word";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "x";
+      action = "\"_x";
+      options = {
+        desc = "Delete Character";
+        remap = false;
+      };
+    }
+    {
+      mode = "v";
+      key = "d";
+      action = "\"_d";
+      options = {
+        desc = "Delete Selection";
+        remap = false;
+      };
+    }
+
+    # Copy, cut, and paste
+    # :help clipboard and :help i_CTRL-R
+    #
+    # In Normal mode Ctrl+C copies a line, Ctrl+X cuts a line, and Ctrl+V
+    # pastes after the cursor. Visual mode operates on the selection;
+    # Insert-mode Ctrl+V inserts the + clipboard register. Unnamed operations
+    # use the system clipboard through clipboard=unnamedplus. Actions are
+    # nonrecursive, so cut commands use built-in deletion rather than the
+    # black-hole mappings above.
+    {
+      mode = "n";
+      key = "<c-c>";
+      action = "yy";
+      options = {
+        desc = "Copy";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "<c-v>";
+      action = "p";
+      options = {
+        desc = "Paste";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "<c-x>";
+      action = "yydd";
+      options = {
+        desc = "Cut";
+        remap = false;
+      };
+    }
+    {
+      mode = "v";
+      key = "<c-c>";
+      action = "y";
+      options = {
+        desc = "Copy";
+        remap = false;
+      };
+    }
+    {
+      mode = "v";
+      key = "<c-v>";
+      action = "p";
+      options = {
+        desc = "Paste";
+        remap = false;
+      };
+    }
+    {
+      mode = "v";
+      key = "<c-x>";
+      action = "ygvd";
+      options = {
+        desc = "Cut";
+        remap = false;
+      };
+    }
+    {
+      mode = "i";
+      key = "<c-v>";
+      action = "<c-r>+";
+      options = {
+        desc = "Paste";
+        remap = false;
+      };
+    }
+
+    # Select text
+    # :help blockwise-visual and :help V
+    #
+    # Ctrl+A selects the entire buffer, replacing the built-in
+    # increment-number command. Ctrl+Shift+V enters block selection because
+    # Ctrl+V is assigned to paste. The terminal must transmit Ctrl+Shift+V
+    # distinctly and not consume it as its own paste shortcut.
+    {
+      mode = "n";
+      key = "<C-S-v>";
+      action = "<C-v>";
+      options = {
+        desc = "Visual Block";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "<c-a>";
+      action = "ggVG";
+      options = {
+        desc = "Select All";
+        remap = false;
+      };
+    }
+
+    # Manage tab pages
+    # :help tabpage and :help :tabmove
+    #
+    # Space tn opens a new tab page at the end; Space tc closes the current
+    # tab and Space tC keeps only the current tab. Space th/tl moves the
+    # current tab left/right. Space tm1 through tm9 moves it after the
+    # numbered tab; Space t1 through t9 selects the numbered tab. Shift+H/L
+    # selects the previous/next tab, replacing the built-in screen-relative
+    # cursor motions.
+    {
+      mode = "n";
+      key = "<leader>tn";
+      action = "<cmd>$tabnew<cr>";
+      options = {
+        desc = "New Tab";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "<leader>tc";
+      action = "<cmd>tabclose<cr>";
+      options = {
+        desc = "Close Tab";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "<leader>tC";
+      action = "<cmd>tabonly<cr>";
+      options = {
+        desc = "Close Other Tabs";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "<leader>th";
+      action = "<cmd>-tabmove<cr>";
+      options = {
+        desc = "Move Tab Left";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "<leader>tl";
+      action = "<cmd>+tabmove<cr>";
+      options = {
+        desc = "Move Tab Right";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "<leader>tm1";
+      action = "<cmd>tabmove 1<cr>";
+      options = {
+        desc = "Move Tab To 1";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "<leader>tm2";
+      action = "<cmd>tabmove 2<cr>";
+      options = {
+        desc = "Move Tab To 2";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "<leader>tm3";
+      action = "<cmd>tabmove 3<cr>";
+      options = {
+        desc = "Move Tab To 3";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "<leader>tm4";
+      action = "<cmd>tabmove 4<cr>";
+      options = {
+        desc = "Move Tab To 4";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "<leader>tm5";
+      action = "<cmd>tabmove 5<cr>";
+      options = {
+        desc = "Move Tab To 5";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "<leader>tm6";
+      action = "<cmd>tabmove 6<cr>";
+      options = {
+        desc = "Move Tab To 6";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "<leader>tm7";
+      action = "<cmd>tabmove 7<cr>";
+      options = {
+        desc = "Move Tab To 7";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "<leader>tm8";
+      action = "<cmd>tabmove 8<cr>";
+      options = {
+        desc = "Move Tab To 8";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "<leader>tm9";
+      action = "<cmd>tabmove 9<cr>";
+      options = {
+        desc = "Move Tab To 9";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "<leader>t1";
+      action = "<cmd>tabn 1<cr>";
+      options = {
+        desc = "Go To 1";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "<leader>t2";
+      action = "<cmd>tabn 2<cr>";
+      options = {
+        desc = "Go To 2";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "<leader>t3";
+      action = "<cmd>tabn 3<cr>";
+      options = {
+        desc = "Go To 3";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "<leader>t4";
+      action = "<cmd>tabn 4<cr>";
+      options = {
+        desc = "Go To 4";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "<leader>t5";
+      action = "<cmd>tabn 5<cr>";
+      options = {
+        desc = "Go To 5";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "<leader>t6";
+      action = "<cmd>tabn 6<cr>";
+      options = {
+        desc = "Go To 6";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "<leader>t7";
+      action = "<cmd>tabn 7<cr>";
+      options = {
+        desc = "Go To 7";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "<leader>t8";
+      action = "<cmd>tabn 8<cr>";
+      options = {
+        desc = "Go To 8";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "<leader>t9";
+      action = "<cmd>tabn 9<cr>";
+      options = {
+        desc = "Go To 9";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "<s-h>";
+      action = "<cmd>-tabnext<cr>";
+      options = {
+        desc = "Previous Tab";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "<s-l>";
+      action = "<cmd>+tabnext<cr>";
+      options = {
+        desc = "Next Tab";
+        remap = false;
+      };
+    }
+
+    # Navigate and close buffers
+    # :help buffers and :help :bdelete
+    #
+    # The { and } keys select the previous and next buffers, replacing
+    # paragraph motions. Space c deletes the current buffer; Space C attempts
+    # to delete all buffers. These actions do not force-discard unsaved
+    # changes.
+    {
+      mode = "n";
+      key = "{";
+      action = "<cmd>bprevious<cr>";
+      options = {
+        desc = "Previous Buffer";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "}";
+      action = "<cmd>bnext<cr>";
+      options = {
+        desc = "Next Buffer";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "<leader>c";
+      action = "<cmd>bd<cr>";
+      options = {
+        desc = "Close Buffer";
+        remap = false;
+      };
+    }
+    {
+      mode = "n";
+      key = "<leader>C";
+      action = "<cmd>bufdo bd<cr>";
+      options = {
+        desc = "Close All Buffers";
+        remap = false;
+      };
+    }
+  ];
+}
