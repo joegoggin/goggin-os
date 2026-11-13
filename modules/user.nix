@@ -1,6 +1,6 @@
 { pkgs, ... }:
 {
-  imports = [ ./hyprland/user.nix ./nixvim.nix ];
+  imports = [ ./hyprland/user.nix ./nixvim/user.nix ];
 
   programs.git.enable = true;
   programs.gh.enable = true;
