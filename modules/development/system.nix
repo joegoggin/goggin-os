@@ -1,7 +1,7 @@
 { ... }:
 {
-  imports = [
-    ./languages.nix
-    ./containers.nix
-  ];
+    imports = [
+        ./languages.nix
+        ./containers.nix
+    ];
 }
