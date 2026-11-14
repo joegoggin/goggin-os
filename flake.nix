@@ -93,6 +93,7 @@
                     pkgs = nixpkgs.legacyPackages.${system};
                 in
                 (nixpkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+                    cursor-assets = import ./tests/cursor-assets.nix { inherit pkgs; };
                     nixos = pkgs.writeText "nixos-feature-check" (
                         builtins.toJSON (
                             import ./tests/nixos.nix {
@@ -132,6 +133,15 @@
                     features = pkgs.writeText "feature-export-check" (
                         builtins.toJSON (
                             import ./tests/features.nix {
+                                inherit home-manager pkgs;
+                                modules = self.homeManagerModules;
+                            }
+                        )
+                    );
+
+                    cursor = pkgs.writeText "shared-cursor-check" (
+                        builtins.toJSON (
+                            import ./tests/cursor.nix {
                                 inherit home-manager pkgs;
                                 modules = self.homeManagerModules;
                             }

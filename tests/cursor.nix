@@ -1,0 +1,109 @@
+{
+    home-manager,
+    modules,
+    pkgs,
+}:
+let
+    inherit (pkgs) lib;
+    linux = pkgs.stdenv.hostPlatform.isLinux;
+    mkHome =
+        extra:
+        home-manager.lib.homeManagerConfiguration {
+            inherit pkgs;
+            modules = [
+                modules.hyprland
+                {
+                    home.username = "cursor-test";
+                    home.homeDirectory = if linux then "/home/cursor-test" else "/Users/cursor-test";
+                    home.stateVersion = "26.05";
+                    goggin-os.hyprland.enable = lib.mkDefault linux;
+                    programs.ghostty.enable = false;
+                }
+                extra
+            ];
+        };
+    default = mkHome { };
+    custom = mkHome {
+        goggin-os.theme.colors = {
+            base05 = "#123456";
+            base00 = "#654321";
+            base0B = "#AABBCC";
+        };
+    };
+    override = mkHome {
+        goggin-os.theme.cursor = {
+            fill = "#112233";
+            size = 32;
+        };
+    };
+    native = mkHome (
+        lib.optionalAttrs linux {
+            home.pointerCursor = {
+                package = pkgs.vanilla-dmz;
+                name = "Vanilla-DMZ";
+                size = 48;
+            };
+        }
+    );
+    disabled = mkHome { goggin-os.theme.cursor.enable = false; };
+    themeDisabled = mkHome { goggin-os.theme.enable = false; };
+    desktopDisabled = mkHome { goggin-os.hyprland.enable = false; };
+    pointerDisabled = mkHome { home.pointerCursor.enable = false; };
+    c = x: x.config;
+    pointer = x: (c x).home.pointerCursor;
+    report = x: builtins.unsafeDiscardStringContext x.activationPackage.drvPath;
+    tests = [
+        ((c default).goggin-os.theme.cursor.fill == "#D3C6AA")
+        ((c custom).goggin-os.theme.cursor.fill == "#123456")
+        ((c custom).goggin-os.theme.cursor.outline == "#654321")
+        ((c custom).goggin-os.theme.cursor.accent == "#AABBCC")
+        ((c override).goggin-os.theme.cursor.size == 32)
+        ((pointer disabled) == null)
+        ((pointer themeDisabled) == null)
+        ((pointer desktopDisabled) == null)
+    ]
+    ++ (
+        if linux then
+            [
+                (pointer default).enable
+                ((pointer default).size == 24)
+                (
+                    (pointer default).package.palette == {
+                        fill = "#D3C6AA";
+                        outline = "#2D353B";
+                        accent = "#A7C080";
+                    }
+                )
+                ((pointer custom).name != (pointer default).name)
+                ((pointer custom).package.palette.fill == "#123456")
+                ((pointer override).package.palette.fill == "#112233")
+                ((pointer override).size == 32)
+                ((pointer native).name == "Vanilla-DMZ")
+                ((pointer native).size == 48)
+                ((pointer native).package == pkgs.vanilla-dmz)
+                (builtins.elem {
+                    _args = [
+                        "XCURSOR_THEME"
+                        "Vanilla-DMZ"
+                    ];
+                } (c native).wayland.windowManager.hyprland.settings.env)
+                (!((c default).wayland.windowManager.hyprland.settings.config.cursor.enable_hyprcursor))
+                (pointer default).gtk.enable
+                (pointer default).x11.enable
+                (!(pointer pointerDisabled).enable)
+                (!((c pointerDisabled).home.activation ? gogginCursor))
+                ((c default).home.activation.gogginCursor.data != "")
+            ]
+        else
+            [ ((pointer default) == null) ]
+    );
+in
+assert lib.assertMsg (lib.all (x: x) tests) "Palette-matched cursor configuration failed";
+{
+    default = report default;
+    custom = report custom;
+    native = report native;
+    disabled = report disabled;
+    themeDisabled = report themeDisabled;
+    desktopDisabled = report desktopDisabled;
+}

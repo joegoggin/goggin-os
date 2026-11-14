@@ -84,6 +84,31 @@ in
             default = selected.polarity;
             description = "Resolved background polarity.";
         };
+        cursor = {
+            enable = lib.mkEnableOption "palette-matched desktop mouse cursors" // {
+                default = true;
+            };
+            size = lib.mkOption {
+                type = lib.types.ints.positive;
+                default = 24;
+                description = "Mouse cursor size in logical pixels.";
+            };
+            fill = lib.mkOption {
+                type = lib.types.strMatching "#[0-9a-fA-F]{6}";
+                default = cfg.colors.base05;
+                description = "Mouse cursor fill color.";
+            };
+            outline = lib.mkOption {
+                type = lib.types.strMatching "#[0-9a-fA-F]{6}";
+                default = cfg.colors.base00;
+                description = "Mouse cursor outline color.";
+            };
+            accent = lib.mkOption {
+                type = lib.types.strMatching "#[0-9a-fA-F]{6}";
+                default = cfg.colors.base0B;
+                description = "Mouse cursor activity accent color.";
+            };
+        };
         wallpaper = lib.mkOption {
             type = lib.types.nullOr lib.types.path;
             default = selected.wallpaper;

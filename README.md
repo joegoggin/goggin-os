@@ -644,3 +644,40 @@ flake; `path:.` includes untracked files during local validation. Rebuild and
 activate through the usual Home Manager or NixOS workflow; restart applications
 that do not reload their configuration automatically. There is no runtime theme
 switcher.
+
+### Palette-matched mouse cursors
+
+The Linux Hyprland desktop generates a complete mouse cursor set from the resolved
+palette, using the sharp arrow and standard context shapes from
+[Bibata Original](https://github.com/ful1e5/Bibata_Cursor). Fill defaults to
+`base05`, outline to `base00`, and the activity accent to `base0B`. Everforest
+therefore uses cream, dark gray, and green. Custom themes automatically receive
+matching cursors, including when individual palette colors are overridden.
+
+```nix
+{
+    goggin-os.theme.cursor = {
+        size = 24; # logical pixels; default
+        # Optional independent color overrides:
+        fill = "#D3C6AA";
+        outline = "#2D353B";
+        accent = "#A7C080";
+    };
+}
+```
+
+Set `goggin-os.theme.cursor.enable = false` to manage pointers yourself. Disabling
+the shared theme or desktop also removes its cursor contributions. Portable
+application imports and macOS do not install cursor assets. Native
+`home.pointerCursor` settings remain overridable; for example, set its `package`,
+`name`, and `size` to use a different cursor set, or set its `enable = false`.
+GTK and X11 applications use the same pointer theme. Hyprland uses Xcursor
+rather than requiring a second set of Hyprcursor assets.
+
+Cursor themes are built reproducibly from Nixpkgs' pinned Bibata source, with
+upstream hotspots, animation frames, aliases, and license retained. Generated
+names contain a color hash so theme changes do not reuse stale cached cursors.
+Activation updates running Hyprland sessions after the assets are linked; when
+no session is running, the settings apply at the next login. Applications that
+cache cursors may need to be reopened. The default arrow still changes to text,
+hand, resize, or busy shapes where appropriate.

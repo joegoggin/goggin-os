@@ -11,6 +11,7 @@ in
     imports = [
         ../ghostty/home.nix
         ./theme.nix
+        ./cursor.nix
         ./appearance.nix
         ./layout.nix
         ./input.nix
