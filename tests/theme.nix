@@ -46,7 +46,27 @@ let
             };
         };
     };
-    override = all { goggin-os.theme.colors.base0B = "#ABCDEF"; };
+    distinct = all {
+        goggin-os.theme.colors = {
+            background = "#000001";
+            surface = "#000002";
+            selection = "#000003";
+            muted = "#000004";
+            foregroundDim = "#000005";
+            foreground = "#000006";
+            foregroundLight = "#000007";
+            foregroundBright = "#000008";
+            red = "#000009";
+            orange = "#00000A";
+            yellow = "#00000B";
+            green = "#00000C";
+            cyan = "#00000D";
+            blue = "#00000E";
+            purple = "#00000F";
+            accent = "#000010";
+        };
+    };
+    override = all { goggin-os.theme.colors.green = "#ABCDEF"; };
     native = all {
         programs.ghostty.settings.background = "#010203";
         programs.nixvim.colorschemes.base16.colorscheme.base00 = "#010203";
@@ -85,21 +105,59 @@ let
     c = home: home.config;
     palette = home: (c home).programs.nixvim.colorschemes.base16.colorscheme;
     report = home: builtins.unsafeDiscardStringContext home.activationPackage.drvPath;
+    expectedBase16 = {
+        base00 = "#2D353B";
+        base01 = "#343F44";
+        base02 = "#3D484D";
+        base03 = "#859289";
+        base04 = "#9DA9A0";
+        base05 = "#D3C6AA";
+        base06 = "#D3C6AA";
+        base07 = "#D3C6AA";
+        base08 = "#E67E80";
+        base09 = "#E69875";
+        base0A = "#DBBC7F";
+        base0B = "#A7C080";
+        base0C = "#83C092";
+        base0D = "#7FBBB3";
+        base0E = "#D699B6";
+        base0F = "#E69875";
+    };
     tests = [
-        ((c default).programs.ghostty.settings.background == [ base.colors.base00 ])
+        ((c default).programs.ghostty.settings.background == [ base.colors.background ])
         (builtins.length (c default).programs.ghostty.settings.palette == 16)
-        (palette default == base.colors)
-        ((c default).programs.yazi.theme.mgr.cwd.fg == base.colors.base0C)
+        (palette default == expectedBase16)
+        (
+            builtins.attrValues (palette distinct) == [
+                "#000001"
+                "#000002"
+                "#000003"
+                "#000004"
+                "#000005"
+                "#000006"
+                "#000007"
+                "#000008"
+                "#000009"
+                "#00000A"
+                "#00000B"
+                "#00000C"
+                "#00000D"
+                "#00000E"
+                "#00000F"
+                "#000010"
+            ]
+        )
+        ((c default).programs.yazi.theme.mgr.cwd.fg == base.colors.cyan)
         (lib.hasSuffix "/wallpaper.png" (toString (c default).goggin-os.theme.wallpaper))
         ((c custom).programs.ghostty.settings.background == [ "#123456" ])
         ((palette custom).base0B == "#123456")
         ((c custom).programs.nixvim.opts.background == "light")
         ((c custom).programs.yazi.theme.mgr.cwd.fg == "#123456")
         ((c custom).goggin-os.theme.wallpaper == null)
-        ((c override).programs.ghostty.settings.background == [ base.colors.base00 ])
+        ((c override).programs.ghostty.settings.background == [ base.colors.background ])
         (builtins.elem "2=#ABCDEF" (c override).programs.ghostty.settings.palette)
         ((palette override).base0B == "#ABCDEF")
-        ((palette override).base00 == base.colors.base00)
+        ((palette override).base00 == base.colors.background)
         ((c override).programs.yazi.theme.mode.normal_main.bg == "#ABCDEF")
         ((c native).programs.ghostty.settings.background == [ "#010203" ])
         ((palette native).base00 == "#010203")
@@ -118,11 +176,18 @@ let
         ((c combined).programs.ghostty.settings == (c default).programs.ghostty.settings)
         (palette combined == palette default)
         (invalid { goggin-os.theme.name = "missing"; })
-        (invalid { goggin-os.theme.colors.base00 = "bad"; })
+        (invalid { goggin-os.theme.colors.background = "bad"; })
+        (invalid { goggin-os.theme.colors.base0B = "#ABCDEF"; })
+        (invalid {
+            goggin-os.theme = {
+                name = "legacy";
+                themes.legacy.colors = expectedBase16;
+            };
+        })
         (invalid {
             goggin-os.theme = {
                 name = "incomplete";
-                themes.incomplete.colors.base00 = "#000000";
+                themes.incomplete.colors.background = "#000000";
             };
         })
     ]

@@ -559,7 +559,7 @@ Select a theme or override individual values in your Home Manager module:
 {
     goggin-os.theme = {
         name = "everforest";
-        colors.base0B = "#A7C080";
+        colors.green = "#A7C080";
         wallpaper = ./my-wallpaper.png;
     };
 }
@@ -570,7 +570,7 @@ A color override preserves all other palette entries. Set `wallpaper = null`
 to leave the desktop background unmanaged. Set `goggin-os.theme.enable = false`
 to remove all shared color and wallpaper contributions. Application enablement
 is independent of theme enablement. Theme names and palettes are validated when
-resolved; unknown names, missing palette slots, and malformed colors fail evaluation.
+resolved; unknown names, missing palette colors, and malformed colors fail evaluation.
 
 To create a theme, keep its colors and wallpaper in one consumer-owned file:
 
@@ -580,22 +580,22 @@ To create a theme, keep its colors and wallpaper in one consumer-owned file:
     polarity = "dark"; # "dark" or "light"; defaults to "dark"
     wallpaper = ./wallpaper.png; # optional; defaults to null
     colors = {
-        base00 = "#202830";
-        base01 = "#29333D";
-        base02 = "#35424F";
-        base03 = "#718096";
-        base04 = "#A0AEC0";
-        base05 = "#D8DEE9";
-        base06 = "#E5E9F0";
-        base07 = "#ECEFF4";
-        base08 = "#BF616A";
-        base09 = "#D08770";
-        base0A = "#EBCB8B";
-        base0B = "#A3BE8C";
-        base0C = "#8FBCBB";
-        base0D = "#81A1C1";
-        base0E = "#B48EAD";
-        base0F = "#AB7967";
+        background = "#202830";
+        surface = "#29333D";
+        selection = "#35424F";
+        muted = "#718096";
+        foregroundDim = "#A0AEC0";
+        foreground = "#D8DEE9";
+        foregroundLight = "#E5E9F0";
+        foregroundBright = "#ECEFF4";
+        red = "#BF616A";
+        orange = "#D08770";
+        yellow = "#EBCB8B";
+        green = "#A3BE8C";
+        cyan = "#8FBCBB";
+        blue = "#81A1C1";
+        purple = "#B48EAD";
+        accent = "#AB7967";
     };
 }
 ```
@@ -613,26 +613,32 @@ Register and select it from your Home Manager module:
 
 New built-in themes follow the same structure under `themes/<name>/`, with an
 explicit registry entry in `modules/theme/home.nix`. No application adapter needs
-to change. Colors must include all 16 slots in `#RRGGBB` format:
+to change. Colors must include all 16 named colors in `#RRGGBB` format:
 
-| Slot | Shared role |
+| Color | Shared role |
 | --- | --- |
-| `base00` | Main background, terminal black |
-| `base01` | Raised surfaces and inactive UI |
-| `base02` | Selection background |
-| `base03` | Muted text, comments, inactive borders, bright black |
-| `base04` | Secondary foreground |
-| `base05` | Main foreground, cursor, terminal white |
-| `base06` | Light foreground |
-| `base07` | Brightest foreground, terminal bright white |
-| `base08` | Red, errors, deletions |
-| `base09` | Orange, constants and archive files |
-| `base0A` | Yellow, warnings, search matches |
-| `base0B` | Green, success, active borders and controls |
-| `base0C` | Cyan/aqua, paths and hints |
-| `base0D` | Blue, directories and information |
-| `base0E` | Purple, keywords and media |
-| `base0F` | Additional syntax accent |
+| `background` | Main background, terminal black |
+| `surface` | Raised surfaces and inactive UI |
+| `selection` | Selection background |
+| `muted` | Muted text, comments, inactive borders, bright black |
+| `foregroundDim` | Secondary foreground |
+| `foreground` | Main foreground, cursor, terminal white |
+| `foregroundLight` | Light foreground |
+| `foregroundBright` | Brightest foreground, terminal bright white |
+| `red` | Red, errors, deletions |
+| `orange` | Orange, constants and archive files |
+| `yellow` | Yellow, warnings, search matches |
+| `green` | Green, success, active borders and controls |
+| `cyan` | Cyan/aqua, paths and hints |
+| `blue` | Blue, directories and information |
+| `purple` | Purple, keywords and media |
+| `accent` | Additional syntax accent |
+
+The readable names are the public theme interface. Older `base00`–`base0F`
+keys are no longer accepted in theme definitions or `goggin-os.theme.colors`.
+For example, migrate `colors.base0B` to `colors.green`. Neovim's adapter translates
+the named palette into its native Base16 schema; native editor options retain
+their Base16 names.
 
 Native application settings remain overridable with ordinary assignments, such
 as `programs.ghostty.settings.background = "#202020"` or
@@ -653,7 +659,7 @@ switcher.
 The Linux Hyprland desktop generates a complete mouse cursor set from the resolved
 palette, using the sharp arrow and standard context shapes from
 [Bibata Original](https://github.com/ful1e5/Bibata_Cursor). Fill defaults to
-`base05`, outline to `base00`, and the activity accent to `base0B`. Everforest
+`foreground`, outline to `background`, and the activity accent to `green`. Everforest
 therefore uses cream, dark gray, and green. Custom themes automatically receive
 matching cursors, including when individual palette colors are overridden.
 
@@ -695,7 +701,7 @@ on the left; command status, duration, relevant environments, and a 12-hour cloc
 appear on the right. Transient and instant prompts remain enabled.
 
 The prompt, autosuggestions, and syntax highlighting read the resolved GogginOS
-palette. Changing themes or individual palette slots changes their colors.
+palette. Changing themes or individual palette colors changes their colors.
 Disabling shared theming retains the original numeric rainbow prompt colors.
 Powerlevel10k, Gitstatus, Oh My Zsh, and the shell plugins come from pinned Nixpkgs;
 shell startup does not download plugins or update them. Existing Nerd Font

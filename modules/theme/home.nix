@@ -1,37 +1,37 @@
 { config, lib, ... }:
 let
     cfg = config.goggin-os.theme;
-    slots = map (n: "base${n}") [
-        "00"
-        "01"
-        "02"
-        "03"
-        "04"
-        "05"
-        "06"
-        "07"
-        "08"
-        "09"
-        "0A"
-        "0B"
-        "0C"
-        "0D"
-        "0E"
-        "0F"
-    ];
-    colorOptions = lib.genAttrs slots (
-        slot:
+    colorRoles = {
+        background = "Main background and terminal black.";
+        surface = "Raised surfaces and inactive UI backgrounds.";
+        selection = "Selection background.";
+        muted = "Muted text, comments, inactive borders, and terminal bright black.";
+        foregroundDim = "Secondary foreground.";
+        foreground = "Main foreground, cursor fill, and terminal white.";
+        foregroundLight = "Light foreground.";
+        foregroundBright = "Brightest foreground and terminal bright white.";
+        red = "Errors, deletions, and red accents.";
+        orange = "Constants, archive files, and orange accents.";
+        yellow = "Warnings, search matches, and yellow accents.";
+        green = "Success, active borders, controls, and green accents.";
+        cyan = "Paths, hints, and cyan/aqua accents.";
+        blue = "Directories, information, and blue accents.";
+        purple = "Keywords, media, and purple accents.";
+        accent = "Additional syntax accent used by the Base16 editor integration.";
+    };
+    colorOptions = lib.mapAttrs (
+        name: role:
         lib.mkOption {
             type = lib.types.strMatching "#[0-9a-fA-F]{6}";
-            description = "Base16 ${slot} color, as #RRGGBB.";
+            description = "${role} Color as #RRGGBB.";
         }
-    );
+    ) colorRoles;
     paletteType = lib.types.submodule { options = colorOptions; };
     themeType = lib.types.submodule {
         options = {
             colors = lib.mkOption {
                 type = paletteType;
-                description = "Complete Base16 palette.";
+                description = "Complete named color palette.";
             };
             polarity = lib.mkOption {
                 type = lib.types.enum [
@@ -74,7 +74,7 @@ in
                 ) colorOptions;
             };
             default = { };
-            description = "Resolved palette; override individual slots without replacing the remaining colors.";
+            description = "Resolved palette; override individual colors without replacing the remaining colors.";
         };
         polarity = lib.mkOption {
             type = lib.types.enum [
@@ -95,17 +95,17 @@ in
             };
             fill = lib.mkOption {
                 type = lib.types.strMatching "#[0-9a-fA-F]{6}";
-                default = cfg.colors.base05;
+                default = cfg.colors.foreground;
                 description = "Mouse cursor fill color.";
             };
             outline = lib.mkOption {
                 type = lib.types.strMatching "#[0-9a-fA-F]{6}";
-                default = cfg.colors.base00;
+                default = cfg.colors.background;
                 description = "Mouse cursor outline color.";
             };
             accent = lib.mkOption {
                 type = lib.types.strMatching "#[0-9a-fA-F]{6}";
-                default = cfg.colors.base0B;
+                default = cfg.colors.green;
                 description = "Mouse cursor activity accent color.";
             };
         };

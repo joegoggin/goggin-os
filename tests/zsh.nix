@@ -23,9 +23,9 @@ let
     default = mkHome { };
     custom = mkHome {
         goggin-os.theme.colors = {
-            base0D = "#123456";
-            base00 = "#112233";
-            base05 = "#ABCDEF";
+            blue = "#123456";
+            background = "#112233";
+            foreground = "#ABCDEF";
         };
     };
     named = mkHome {

@@ -8,233 +8,233 @@ in
     config = lib.mkIf (theme.enable && config.programs.yazi.enable) {
         programs.yazi.theme =
             defaults {
-                app.overall.bg = c.base00;
+                app.overall.bg = c.background;
                 spot = {
-                    border.fg = c.base0D;
-                    title.fg = c.base0D;
-                    tbl_col.fg = c.base0D;
+                    border.fg = c.blue;
+                    title.fg = c.blue;
+                    tbl_col.fg = c.blue;
                     tbl_cell = {
-                        fg = c.base0A;
+                        fg = c.yellow;
                         reversed = false;
                     };
                 };
                 mgr = {
-                    cwd.fg = c.base0C;
-                    border_style.fg = c.base03;
+                    cwd.fg = c.cyan;
+                    border_style.fg = c.muted;
                     find_keyword = {
-                        fg = c.base0A;
+                        fg = c.yellow;
                         bold = true;
                     };
-                    find_position.fg = c.base0E;
-                    symlink_target.fg = c.base0C;
+                    find_position.fg = c.purple;
+                    symlink_target.fg = c.cyan;
                     marker_copied = {
-                        fg = c.base0B;
-                        bg = c.base0B;
+                        fg = c.green;
+                        bg = c.green;
                     };
                     marker_cut = {
-                        fg = c.base08;
-                        bg = c.base08;
+                        fg = c.red;
+                        bg = c.red;
                     };
                     marker_marked = {
-                        fg = c.base0A;
-                        bg = c.base0A;
+                        fg = c.yellow;
+                        bg = c.yellow;
                     };
                     marker_selected = {
-                        fg = c.base0B;
-                        bg = c.base0B;
+                        fg = c.green;
+                        bg = c.green;
                     };
                     count_copied = {
-                        fg = c.base00;
-                        bg = c.base0B;
+                        fg = c.background;
+                        bg = c.green;
                     };
                     count_cut = {
-                        fg = c.base00;
-                        bg = c.base08;
+                        fg = c.background;
+                        bg = c.red;
                     };
                     count_selected = {
-                        fg = c.base00;
-                        bg = c.base0A;
+                        fg = c.background;
+                        bg = c.yellow;
                     };
                 };
                 indicator = {
                     parent = {
-                        fg = c.base05;
-                        bg = c.base02;
+                        fg = c.foreground;
+                        bg = c.selection;
                         reversed = false;
                     };
                     current = {
-                        fg = c.base05;
-                        bg = c.base02;
+                        fg = c.foreground;
+                        bg = c.selection;
                         reversed = false;
                     };
                     preview = {
-                        fg = c.base05;
-                        bg = c.base02;
+                        fg = c.foreground;
+                        bg = c.selection;
                         reversed = false;
                     };
                 };
                 tabs = {
                     active = {
-                        fg = c.base00;
-                        bg = c.base0B;
+                        fg = c.background;
+                        bg = c.green;
                         bold = true;
                     };
                     inactive = {
-                        fg = c.base05;
-                        bg = c.base01;
+                        fg = c.foreground;
+                        bg = c.surface;
                     };
                 };
                 mode = {
                     normal_main = {
-                        fg = c.base00;
-                        bg = c.base0B;
+                        fg = c.background;
+                        bg = c.green;
                         bold = true;
                     };
                     normal_alt = {
-                        fg = c.base0B;
-                        bg = c.base01;
+                        fg = c.green;
+                        bg = c.surface;
                     };
                     select_main = {
-                        fg = c.base00;
-                        bg = c.base0A;
+                        fg = c.background;
+                        bg = c.yellow;
                         bold = true;
                     };
                     select_alt = {
-                        fg = c.base0A;
-                        bg = c.base01;
+                        fg = c.yellow;
+                        bg = c.surface;
                     };
                     unset_main = {
-                        fg = c.base00;
-                        bg = c.base08;
+                        fg = c.background;
+                        bg = c.red;
                         bold = true;
                     };
                     unset_alt = {
-                        fg = c.base08;
-                        bg = c.base01;
+                        fg = c.red;
+                        bg = c.surface;
                     };
                 };
                 status = {
                     overall = {
-                        fg = c.base05;
-                        bg = c.base01;
+                        fg = c.foreground;
+                        bg = c.surface;
                     };
-                    perm_type.fg = c.base0B;
-                    perm_read.fg = c.base0A;
-                    perm_write.fg = c.base08;
-                    perm_exec.fg = c.base0C;
-                    perm_sep.fg = c.base03;
+                    perm_type.fg = c.green;
+                    perm_read.fg = c.yellow;
+                    perm_write.fg = c.red;
+                    perm_exec.fg = c.cyan;
+                    perm_sep.fg = c.muted;
                     progress_label = {
-                        fg = c.base05;
+                        fg = c.foreground;
                         bold = true;
                     };
                     progress_normal = {
-                        fg = c.base0D;
-                        bg = c.base01;
+                        fg = c.blue;
+                        bg = c.surface;
                     };
                     progress_error = {
-                        fg = c.base08;
-                        bg = c.base01;
+                        fg = c.red;
+                        bg = c.surface;
                     };
                 };
                 input = {
-                    border.fg = c.base0D;
-                    title.fg = c.base0D;
-                    value.fg = c.base05;
+                    border.fg = c.blue;
+                    title.fg = c.blue;
+                    value.fg = c.foreground;
                     selected = {
-                        bg = c.base02;
+                        bg = c.selection;
                         reversed = false;
                     };
                 };
                 pick = {
-                    border.fg = c.base0D;
+                    border.fg = c.blue;
                     active = {
-                        fg = c.base0B;
+                        fg = c.green;
                         bold = true;
                     };
-                    inactive.fg = c.base05;
+                    inactive.fg = c.foreground;
                 };
                 confirm = {
-                    border.fg = c.base0D;
-                    title.fg = c.base0D;
-                    body.fg = c.base05;
-                    list.fg = c.base05;
+                    border.fg = c.blue;
+                    title.fg = c.blue;
+                    body.fg = c.foreground;
+                    list.fg = c.foreground;
                     btn_yes = {
-                        fg = c.base00;
-                        bg = c.base0B;
+                        fg = c.background;
+                        bg = c.green;
                         reversed = false;
                     };
                     btn_no = {
-                        fg = c.base05;
-                        bg = c.base02;
+                        fg = c.foreground;
+                        bg = c.selection;
                         reversed = false;
                     };
                 };
                 cmp = {
-                    border.fg = c.base0D;
+                    border.fg = c.blue;
                     active = {
-                        fg = c.base05;
-                        bg = c.base02;
+                        fg = c.foreground;
+                        bg = c.selection;
                         reversed = false;
                     };
-                    inactive.fg = c.base05;
+                    inactive.fg = c.foreground;
                 };
                 tasks = {
-                    border.fg = c.base0D;
-                    title.fg = c.base0D;
+                    border.fg = c.blue;
+                    title.fg = c.blue;
                     hovered = {
-                        fg = c.base05;
-                        bg = c.base02;
+                        fg = c.foreground;
+                        bg = c.selection;
                         reversed = false;
                     };
                 };
                 help = {
-                    on.fg = c.base0C;
-                    run.fg = c.base05;
-                    desc.fg = c.base03;
+                    on.fg = c.cyan;
+                    run.fg = c.foreground;
+                    desc.fg = c.muted;
                     hovered = {
-                        fg = c.base05;
-                        bg = c.base02;
+                        fg = c.foreground;
+                        bg = c.selection;
                         reversed = false;
                     };
                     footer = {
-                        fg = c.base00;
-                        bg = c.base05;
+                        fg = c.background;
+                        bg = c.foreground;
                     };
                 };
                 which = {
-                    mask.bg = c.base01;
-                    cand.fg = c.base0C;
-                    rest.fg = c.base03;
-                    desc.fg = c.base05;
-                    separator_style.fg = c.base03;
+                    mask.bg = c.surface;
+                    cand.fg = c.cyan;
+                    rest.fg = c.muted;
+                    desc.fg = c.foreground;
+                    separator_style.fg = c.muted;
                 };
                 notify = {
-                    title_info.fg = c.base0B;
-                    title_warn.fg = c.base0A;
-                    title_error.fg = c.base08;
+                    title_info.fg = c.green;
+                    title_warn.fg = c.yellow;
+                    title_error.fg = c.red;
                 };
             }
             // {
                 filetype.rules = lib.mkDefault [
                     {
                         mime = "image/*";
-                        fg = c.base0C;
+                        fg = c.cyan;
                     }
                     {
                         mime = "{audio,video}/*";
-                        fg = c.base0E;
+                        fg = c.purple;
                     }
                     {
                         mime = "application/*zip*";
-                        fg = c.base09;
+                        fg = c.orange;
                     }
                     {
                         url = "*/";
-                        fg = c.base0D;
+                        fg = c.blue;
                     }
                     {
                         url = "*";
-                        fg = c.base05;
+                        fg = c.foreground;
                     }
                 ];
             };
