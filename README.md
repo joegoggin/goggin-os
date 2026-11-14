@@ -211,7 +211,9 @@ individual features, with dependencies included by the exported module:
 | Context | Export | Includes |
 | --- | --- | --- |
 | Home Manager | `homeManagerModules.default` | Base apps and all user features |
+| Home Manager | `homeManagerModules.theme` | Shared theme options, without enabling applications |
 | Home Manager | `homeManagerModules.development` | Development options and language tools |
+| Home Manager | `homeManagerModules.ghostty` | Independent Ghostty preferences; native enablement is opt-in |
 | Home Manager | `homeManagerModules.yazi` | Yazi configuration and custom workflows |
 | Home Manager | `homeManagerModules.nixvim` | Nixvim integration and editor configuration |
 | Home Manager | `homeManagerModules.hyprland` | Optional Linux desktop configuration |
@@ -508,17 +510,137 @@ is enabled so directory history can be used with Yazi's `Z` binding.
 The Linux Hyprland desktop enables Ghostty, launches it at login, and binds
 `Super+Return` to open a terminal. It replaces Foot as the shared desktop default.
 Ghostty settings are generated through `programs.ghostty.settings` in
-`modules/hyprland/ghostty.nix`; no external config file is copied.
+`modules/ghostty/home.nix`; no external config file is copied.
 
-The defaults match the local Ghostty setup: Matrix theme, palette entries 1/9
-set to `#E83151` and 5/13 to `#663F46`, CaskaydiaCove Nerd Font at 18 points,
-80% background opacity, hidden GTK titlebar and window decorations, and no
-close confirmation. The NixOS profile supplies the Nerd Font. Standalone
-Home Manager desktop consumers must make that font available on their host.
+Ghostty uses the shared GogginOS theme, including all 16 terminal colors,
+background, foreground, cursor, and selection. Other defaults are CaskaydiaCove
+Nerd Font at 18 points, 80% background opacity, hidden GTK titlebar and window
+decorations, and no close confirmation. The NixOS profile supplies the Nerd Font.
+Standalone Home Manager desktop consumers must make that font available on their host.
 
 Override native settings normally, for example
 `programs.ghostty.settings.font-size = 16;`. Disable the application through
 `programs.ghostty.enable = false` and supply your own desktop launch commands
-when using another terminal. Ghostty is disabled when the desktop feature is
-disabled, including portable profiles on macOS. Home Manager supplies Ghostty's
-shell integration and Linux systemd/D-Bus integration.
+when using another terminal. Hyprland supplies the default enablement;
+profiles without that desktop leave Ghostty disabled unless explicitly enabled.
+Home Manager supplies Ghostty's shell integration and Linux systemd/D-Bus integration.
+
+Use Ghostty independently of Hyprland by importing
+`homeManagerModules.ghostty` and setting `programs.ghostty.enable = true`.
+The module owns terminal preferences; Hyprland owns its default enablement,
+startup command, and shortcut. Importing both modules is safe and does not
+duplicate settings or packages. The independent module adds no Hyprland options
+or dependencies. Native package/platform requirements still apply; macOS
+consumers managing an externally installed Ghostty can set
+`programs.ghostty.package = null` to generate configuration only.
+
+## Shared themes
+
+Themes live in Home Manager, including when Home Manager runs inside NixOS.
+The default is `everforest`: an adaptation of
+[Everforest Dark Medium](https://github.com/sainnhe/everforest/blob/master/palette.md)
+using the bundled `themes/everforest/wallpaper.png` image. Neovim uses Base16
+highlighting rather than the original Everforest plugin. Ghostty, Neovim, Yazi,
+Fuzzel, and Hyprland all read the resolved palette; font and opacity preferences
+remain native application settings.
+
+Each application feature imports the shared options automatically. Importing
+`homeManagerModules.theme` alone declares the theme interface without enabling
+applications. The desktop uses Hyprpaper under the UWSM graphical session to
+cover every monitor with the wallpaper. Portable application imports do not
+start wallpaper services, including on macOS.
+
+Select a theme or override individual values in your Home Manager module:
+
+```nix
+{
+    goggin-os.theme = {
+        name = "everforest";
+        colors.base0B = "#A7C080";
+        wallpaper = ./my-wallpaper.png;
+    };
+}
+```
+
+The resolved `colors`, `polarity`, and `wallpaper` default to the selected theme.
+A color override preserves all other palette entries. Set `wallpaper = null`
+to leave the desktop background unmanaged. Set `goggin-os.theme.enable = false`
+to remove all shared color and wallpaper contributions. Application enablement
+is independent of theme enablement. Theme names and palettes are validated when
+resolved; unknown names, missing palette slots, and malformed colors fail evaluation.
+
+To create a theme, keep its colors and wallpaper in one consumer-owned file:
+
+```nix
+# themes/my-theme/default.nix
+{
+    polarity = "dark"; # "dark" or "light"; defaults to "dark"
+    wallpaper = ./wallpaper.png; # optional; defaults to null
+    colors = {
+        base00 = "#202830";
+        base01 = "#29333D";
+        base02 = "#35424F";
+        base03 = "#718096";
+        base04 = "#A0AEC0";
+        base05 = "#D8DEE9";
+        base06 = "#E5E9F0";
+        base07 = "#ECEFF4";
+        base08 = "#BF616A";
+        base09 = "#D08770";
+        base0A = "#EBCB8B";
+        base0B = "#A3BE8C";
+        base0C = "#8FBCBB";
+        base0D = "#81A1C1";
+        base0E = "#B48EAD";
+        base0F = "#AB7967";
+    };
+}
+```
+
+Register and select it from your Home Manager module:
+
+```nix
+{
+    goggin-os.theme = {
+        themes.my-theme = import ./themes/my-theme;
+        name = "my-theme";
+    };
+}
+```
+
+New built-in themes follow the same structure under `themes/<name>/`, with an
+explicit registry entry in `modules/theme/home.nix`. No application adapter needs
+to change. Colors must include all 16 slots in `#RRGGBB` format:
+
+| Slot | Shared role |
+| --- | --- |
+| `base00` | Main background, terminal black |
+| `base01` | Raised surfaces and inactive UI |
+| `base02` | Selection background |
+| `base03` | Muted text, comments, inactive borders, bright black |
+| `base04` | Secondary foreground |
+| `base05` | Main foreground, cursor, terminal white |
+| `base06` | Light foreground |
+| `base07` | Brightest foreground, terminal bright white |
+| `base08` | Red, errors, deletions |
+| `base09` | Orange, constants and archive files |
+| `base0A` | Yellow, warnings, search matches |
+| `base0B` | Green, success, active borders and controls |
+| `base0C` | Cyan/aqua, paths and hints |
+| `base0D` | Blue, directories and information |
+| `base0E` | Purple, keywords and media |
+| `base0F` | Additional syntax accent |
+
+Native application settings remain overridable with ordinary assignments, such
+as `programs.ghostty.settings.background = "#202020"` or
+`programs.nixvim.colorschemes.base16.colorscheme.base00 = "#202020"`.
+To use a different Neovim colorscheme, disable
+`programs.nixvim.colorschemes.base16.enable` before enabling the replacement.
+
+Use a Nix path for wallpaper assets and include them in the consumer flake source.
+They are copied into the Nix store, so builds never depend on another user's
+Downloads directory. Commit new theme files and images before consuming a Git
+flake; `path:.` includes untracked files during local validation. Rebuild and
+activate through the usual Home Manager or NixOS workflow; restart applications
+that do not reload their configuration automatically. There is no runtime theme
+switcher.

@@ -18,6 +18,22 @@ let
                 }
             ];
         };
+    ghosttyModules = [
+        modules.ghostty
+        {
+            programs.ghostty = {
+                enable = true;
+                package = if pkgs.stdenv.hostPlatform.isLinux then pkgs.ghostty else null;
+            };
+        }
+    ];
+    ghostty = mkHome ghosttyModules;
+    ghosttyDisabled = mkHome [ modules.ghostty ];
+    ghosttyCustomized = mkHome [
+        modules.ghostty
+        { programs.ghostty.settings.font-size = 16; }
+    ];
+    ghosttyCombined = mkHome (ghosttyModules ++ [ modules.hyprland ]);
     editor = mkHome [ modules.nixvim ];
     yazi = mkHome [ modules.yazi ];
     yaziDisabled = mkHome [
@@ -37,6 +53,7 @@ let
     default = mkHome [ modules.default ];
     combined = mkHome [
         modules.default
+        modules.ghostty
         modules.nixvim
         modules.yazi
         modules.development
@@ -45,6 +62,16 @@ let
     paths = home: lib.sort builtins.lessThan (map (p: p.outPath) home.config.home.packages);
     mappings = home: map (m: { inherit (m) mode key; }) home.config.programs.nixvim.keymaps;
     tests = [
+        ghostty.config.programs.ghostty.enable
+        (!ghostty.config.wayland.windowManager.hyprland.enable)
+        (!(lib.hasAttrByPath [ "goggin-os" "hyprland" ] ghostty.config))
+        (ghostty.config.xdg.configFile ? "ghostty/config")
+        (!ghosttyDisabled.config.programs.ghostty.enable)
+        (!(ghosttyDisabled.config.xdg.configFile ? "ghostty/config"))
+        (ghosttyCustomized.config.programs.ghostty.settings.font-size == [ 16 ])
+        (!(ghosttyCustomized.config.programs.ghostty.settings ? theme))
+        (ghostty.config.programs.ghostty.settings == ghosttyCombined.config.programs.ghostty.settings)
+        (paths ghostty == paths ghosttyCombined)
         yazi.config.programs.yazi.enable
         yazi.config.programs.bash.enable
         (!yazi.config.programs.git.enable)
@@ -76,6 +103,7 @@ let
 in
 assert lib.assertMsg (lib.all (x: x) tests) "Feature isolation or deduplication failed";
 {
+    ghosttyIsolated = true;
     editorIsolated = true;
     developmentIsolated = true;
     desktopOptIn = true;

@@ -6,6 +6,8 @@
 }:
 {
     imports = [
+        ../theme/home.nix
+        ./theme.nix
         ./core/options.nix
         ./core/globals.nix
         ./core/keymaps.nix

@@ -14,6 +14,11 @@ let
     shellIntegration = builtins.readFile ./shell-integration.sh;
 in
 {
+    imports = [
+        ../theme/home.nix
+        ./theme.nix
+    ];
+
     options.goggin-os.yazi.enable = lib.mkEnableOption "the configured Yazi file manager" // {
         default = true;
     };

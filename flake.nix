@@ -61,6 +61,7 @@
             };
 
             homeManagerModules = {
+                theme = ./modules/theme/home.nix;
                 default = {
                     key = "goggin-os/home/default";
                     imports = [
@@ -71,6 +72,7 @@
                         ./modules/home.nix
                     ];
                 };
+                ghostty = ./modules/ghostty/home.nix;
                 yazi = ./modules/yazi/home.nix;
                 development = ./modules/development/home.nix;
                 nixvim = {
@@ -130,6 +132,15 @@
                     features = pkgs.writeText "feature-export-check" (
                         builtins.toJSON (
                             import ./tests/features.nix {
+                                inherit home-manager pkgs;
+                                modules = self.homeManagerModules;
+                            }
+                        )
+                    );
+
+                    theme = pkgs.writeText "shared-theme-check" (
+                        builtins.toJSON (
+                            import ./tests/theme.nix {
                                 inherit home-manager pkgs;
                                 modules = self.homeManagerModules;
                             }

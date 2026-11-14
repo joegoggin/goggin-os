@@ -101,10 +101,11 @@ let
         (!desktop.config.home-manager.users.desktop-test.programs.ghostty.enable)
         (!(desktop.config.home-manager.users.desktop-test.xdg.configFile ? "ghostty/config"))
         (desktop.config.home-manager.users.desktop-test.programs.ghostty.settings.font-size == [ 16 ])
-        (desktop.config.home-manager.users.desktop-test.programs.ghostty.settings.theme == [ "Matrix" ])
+        (!(desktop.config.home-manager.users.desktop-test.programs.ghostty.settings ? background))
         (!desktop.config.virtualisation.docker.enable)
         user.programs.nixvim.enable
         (!user.wayland.windowManager.hyprland.enable)
+        (!user.programs.ghostty.enable)
         (!(lib.hasAttrByPath [ "goggin-os" "hyprland" ] user))
         (packages default == packages combined)
         (lib.all (a: a.assertion) default.config.assertions)

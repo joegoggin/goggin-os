@@ -55,6 +55,7 @@ let
         (!default.config.programs.foot.enable)
         (!default.config.programs.ghostty.enable)
         (!(default.config.xdg.configFile ? "ghostty/config"))
+        (!minimal.config.programs.ghostty.enable)
         (!default.config.programs.fuzzel.enable)
         (default.config.home.sessionVariables ? RUST_SRC_PATH)
         (!(withoutDevelopment.config.home.sessionVariables ? RUST_SRC_PATH))

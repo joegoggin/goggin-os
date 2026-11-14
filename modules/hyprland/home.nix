@@ -9,7 +9,8 @@ let
 in
 {
     imports = [
-        ./ghostty.nix
+        ../ghostty/home.nix
+        ./theme.nix
         ./appearance.nix
         ./layout.nix
         ./input.nix
@@ -39,6 +40,7 @@ in
                 systemd.enable = false;
             };
 
+            programs.ghostty.enable = lib.mkDefault true;
             programs.fuzzel.enable = lib.mkDefault true;
             home.packages = with pkgs; [
                 wl-clipboard
