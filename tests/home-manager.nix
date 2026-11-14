@@ -30,6 +30,7 @@ let
             development.enable = false;
             nixvim.enable = false;
             yazi.enable = false;
+            zsh.enable = false;
             hyprland.enable = false;
         };
     };
@@ -48,6 +49,8 @@ let
         (valid withoutDevelopment)
         (valid withoutNixvim)
         (valid minimal)
+        default.config.programs.zsh.enable
+        (!minimal.config.programs.zsh.enable)
         default.config.programs.nixvim.enable
         default.config.programs.git.enable
         default.config.programs.gh.enable

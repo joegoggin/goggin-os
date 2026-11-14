@@ -53,6 +53,7 @@ let
     default = mkHome [ modules.default ];
     combined = mkHome [
         modules.default
+        modules.zsh
         modules.ghostty
         modules.nixvim
         modules.yazi

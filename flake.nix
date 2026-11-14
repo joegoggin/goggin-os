@@ -62,6 +62,7 @@
 
             homeManagerModules = {
                 theme = ./modules/theme/home.nix;
+                zsh = ./modules/zsh/home.nix;
                 default = {
                     key = "goggin-os/home/default";
                     imports = [
@@ -69,6 +70,7 @@
                         self.homeManagerModules.nixvim
                         self.homeManagerModules.yazi
                         self.homeManagerModules.development
+                        self.homeManagerModules.zsh
                         ./modules/home.nix
                     ];
                 };
@@ -156,6 +158,23 @@
                             }
                         )
                     );
+
+                    zsh =
+                        let
+                            result = import ./tests/zsh.nix {
+                                inherit home-manager pkgs;
+                                modules = self.homeManagerModules;
+                            };
+                        in
+                        pkgs.runCommand "zsh-consumer-check"
+                            {
+                                evaluations = builtins.toJSON result.evaluations;
+                                syntaxCheck = result.syntaxCheck;
+                            }
+                            ''
+                                test -e "$syntaxCheck"
+                                printf '%s\n' "$evaluations" > "$out"
+                            '';
 
                     yazi-workflows = import ./tests/yazi.nix { inherit pkgs; };
 

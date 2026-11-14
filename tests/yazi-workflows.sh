@@ -38,12 +38,12 @@ chmod +x bin/*
 export PATH="$PWD/bin:$PATH" DESTINATION="$PWD/destination" HANDOFF_LOG="$PWD/handoff.log" TMUX_LOG="$PWD/tmux.log"
 source "$shellScript"
 unset TMUX
-# y captures the status of the child, including nonzero exits.
+# y captures the exit_status of the child, including nonzero exits.
 set +e
 y
-status=$?
+exit_status=$?
 set -e
-test "$status" = 0
+test "$exit_status" = 0
 test "$PWD" = "$DESTINATION"
 test ! -e "$(cat "$HANDOFF_LOG")"
 test ! -e "$TMUX_LOG"

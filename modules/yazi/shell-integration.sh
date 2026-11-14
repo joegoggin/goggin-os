@@ -1,12 +1,12 @@
 function y() {
-    local workdir cwd session status
+    local workdir cwd session exit_status
     workdir="$(mktemp -d -t yazi.XXXXXXXXXX)" || return
     YAZI_TMUX_SESSION_FILE="$workdir/session" command yazi "$@" --cwd-file="$workdir/cwd"
-    status=$?
+    exit_status=$?
     if [ -f "$workdir/cwd" ]; then
         cwd="$(cat -- "$workdir/cwd")"
         if [ -n "$cwd" ] && [ "$cwd" != "$PWD" ]; then
-            builtin cd -- "$cwd" || status=$?
+            builtin cd -- "$cwd" || exit_status=$?
         fi
     fi
     session=""
@@ -22,5 +22,5 @@ function y() {
         fi
         return $?
     fi
-    return "$status"
+    return "$exit_status"
 }

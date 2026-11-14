@@ -11,6 +11,9 @@
         useUserPackages = lib.mkDefault true;
     };
 
+    programs.zsh.enable = lib.mkDefault true;
+    environment.pathsToLink = [ "/share/zsh" ];
+
     environment.systemPackages = with pkgs; [
         git
         nano

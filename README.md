@@ -65,6 +65,8 @@ context that owns the feature. The Hyprland option exists in both contexts:
 | NixOS | `goggin-os.docker.enable` | `true` | Docker engine and Docker Compose |
 | Home Manager | `goggin-os.hyprland.enable` | `false` standalone | Linux desktop, Ghostty, Fuzzel, clipboard tools, and UWSM |
 | Home Manager | `goggin-os.development.enable` | `true` | Language tools and Rust source-path environment variable |
+| Home Manager | `goggin-os.zsh.enable` | `true` | Zsh, completion, Git plugin, autosuggestions, and syntax highlighting |
+| Home Manager | `goggin-os.zsh.prompt.enable` | `true` | Powerlevel10k prompt within the configured Zsh feature |
 | Home Manager | `goggin-os.yazi.enable` | `true` | Yazi, plugins, dependencies, and Bash integration |
 | Home Manager | `goggin-os.nixvim.enable` | `true` | Configured Neovim and generated editor files |
 
@@ -211,6 +213,7 @@ individual features, with dependencies included by the exported module:
 | Context | Export | Includes |
 | --- | --- | --- |
 | Home Manager | `homeManagerModules.default` | Base apps and all user features |
+| Home Manager | `homeManagerModules.zsh` | Independent Zsh configuration and palette-aware Powerlevel10k prompt |
 | Home Manager | `homeManagerModules.theme` | Shared theme options, without enabling applications |
 | Home Manager | `homeManagerModules.development` | Development options and language tools |
 | Home Manager | `homeManagerModules.ghostty` | Independent Ghostty preferences; native enablement is opt-in |
@@ -681,3 +684,73 @@ Activation updates running Hyprland sessions after the assets are linked; when
 no session is running, the settings apply at the next login. Applications that
 cache cursors may need to be reopened. The default arrow still changes to text,
 hand, resize, or busy shapes where appropriate.
+
+## Zsh and Powerlevel10k
+
+The aggregate Home Manager module enables Zsh and a prompt adapted from Joe's
+existing Powerlevel10k configuration. Use `homeManagerModules.zsh` independently
+to configure only the shell, without the editor, desktop, or development profile.
+The one-line prompt keeps the OS icon, shortened directory, and custom Git status
+on the left; command status, duration, relevant environments, and a 12-hour clock
+appear on the right. Transient and instant prompts remain enabled.
+
+The prompt, autosuggestions, and syntax highlighting read the resolved GogginOS
+palette. Changing themes or individual palette slots changes their colors.
+Disabling shared theming retains the original numeric rainbow prompt colors.
+Powerlevel10k, Gitstatus, Oh My Zsh, and the shell plugins come from pinned Nixpkgs;
+shell startup does not download plugins or update them. Existing Nerd Font
+preferences provide the prompt icons; other hosts must supply a compatible font.
+
+```nix
+{
+    # Disable only Powerlevel10k to use your own prompt:
+    goggin-os.zsh.prompt.enable = false;
+    # Or disable all shared Zsh configuration:
+    # goggin-os.zsh.enable = false;
+}
+```
+
+Native `programs.zsh` settings remain the customization interface. For example,
+set `autosuggestion.enable = false`, change `oh-my-zsh.plugins`, or add
+`shellAliases`. Set `programs.zsh.enable = false` to disable Zsh natively. To
+adjust individual prompt settings, append initialization after the shared setup:
+
+```nix
+{ lib, ... }:
+{
+    programs.zsh.initContent = lib.mkOrder 1100 ''
+        typeset -g POWERLEVEL9K_TIME_FORMAT='%D{%H:%M}'
+        p10k reload
+    '';
+}
+```
+
+This example assumes the shared prompt is enabled. The managed prompt is at
+`$XDG_CONFIG_HOME/goggin-os/zsh/p10k.zsh`; edit declarative settings rather than
+running the Powerlevel10k configuration wizard against managed files. Instant
+prompt caching loads before normal initialization, and syntax highlighting loads
+after custom widgets. Keep initialization free of interactive questions and
+unexpected output to avoid instant-prompt warnings.
+
+The Git plugin, completion, autosuggestions, and syntax highlighting are enabled
+by default. Existing Yazi and Zoxide Zsh integration is retained when those
+features are enabled. No personal aliases, fzf setup, Mac-specific paths, SDK
+configuration, or mutable version managers are imported.
+
+Configuring Zsh through Home Manager does not change an account's login shell.
+The GogginOS NixOS aggregate enables system Zsh support and completion paths;
+set the account shell in your consumer configuration:
+
+```nix
+{ pkgs, ... }:
+{
+    users.users.alice.shell = pkgs.zsh;
+}
+```
+
+An independent Home Manager consumer on NixOS must also set the system option
+`programs.zsh.enable = true`. Other operating systems manage the account's
+login shell separately. Existing terminal and SSH sessions keep their current
+shell; open a new session after activation. Back up any existing shell files
+before Home Manager takes ownership. Your Mac's original Zsh files are not
+changed by configuring a different machine.
