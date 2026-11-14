@@ -1,9 +1,9 @@
-{ ... }:
+{ lib, ... }:
 {
     wayland.windowManager.hyprland.settings.monitor = {
-        output = "";
-        mode = "preferred";
-        position = "auto";
-        scale = 1;
+        output = lib.mkDefault "";
+        mode = lib.mkDefault "preferred";
+        position = lib.mkDefault "auto";
+        scale = lib.mkDefault 1;
     };
 }

@@ -1,168 +1,469 @@
 # GogginOS
 
-Shareable NixOS and Home Manager modules. System and desktop configuration are
-applied together with `nixos-rebuild`. Hardware, accounts, regional preferences,
-and machine workarounds stay in a separate local flake outside Git.
+Reusable Home Manager configuration for Linux and macOS, with a NixOS adapter
+for system services and desktop integration. Portable tools are managed per user.
+Hardware, accounts, regional settings, and machine workarounds belong in the
+consumer configuration, outside this repository.
 
-## Exports and layout
+## Module contexts and layout
 
-- `nixosModules.default` enables shared system configuration and Home Manager integration.
-- `homeManagerModules.default` configures a locally selected user.
-- `modules/system.nix` owns system packages, fonts, Nix settings, and Home Manager integration.
-- `modules/user.nix` owns user application enablement and package-only utilities.
-- `modules/nixvim.nix` enables Nixvim and is the entrypoint for future Neovim settings.
-- `modules/hyprland/` contains substantive desktop configuration, split by responsibility.
-- `flake.lock` pins dependencies; Home Manager follows the system Nixpkgs input.
+The flake exports two entry points:
+
+- `homeManagerModules.default`: Git, GitHub CLI, Neovim, development tools, and an
+  optional Linux desktop. It works with standalone Home Manager or NixOS.
+- `nixosModules.default`: NixOS settings, Home Manager integration, Docker, and
+  system Hyprland/UWSM support. Import this only into a NixOS configuration.
 
 ```text
 modules/
-  system.nix
-  user.nix
-  nixvim.nix        # Nixvim enablement and future editor settings
+  home.nix                  # Base user applications; flake composes features
+  nixos.nix                 # Base NixOS settings; flake composes features
+  development/
+    home.nix                # Per-user tool switch and imports
+    languages/
+      default.nix           # Explicit language-module imports
+      javascript-typescript.nix
+      python.nix
+      lua.nix
+      rust.nix
+      elixir.nix
+      scss.nix
+    nixos.nix               # System Docker switch
+    docker.nix              # Docker service and Docker Compose
   hyprland/
-    system.nix       # System enablement, UWSM, XWayland
-    user.nix         # Home Manager entrypoint and imports
-    appearance.nix   # Gaps, borders, background preferences
-    layout.nix       # Window layout
-    input.nix        # Shared input behavior
-    monitors.nix     # Output configuration
-    keymaps.nix      # Bindings, workspace generation, helpers
-    startup.nix      # Startup actions
+    home.nix                # Optional Linux user desktop
+    nixos.nix               # System compositor and UWSM integration
+    appearance.nix          # Other desktop files split by responsibility
+    input.nix
+    keymaps.nix
+    layout.nix
+    monitors.nix
+    startup.nix
+  nixvim/
+    home.nix                # Editor switch and explicit imports
+    core/                   # Options, globals, and editor mappings
+    plugins/                # Completion, formatting, Telescope, tmux navigation
+    lsp/
+      default.nix           # Language-module imports
+      shared.nix            # Common LSP setup, diagnostics, and attachment keys
+      *.nix                 # Language settings; SCSS includes its pinned package
 ```
 
-Git and Nano remain available system-wide. Git, GitHub CLI, Neovim, Foot,
-Fuzzel, and clipboard tools are managed for the selected user. The shared
-modules create no accounts or Home Manager users. Personal and hardware
-settings stay in the local flake.
+`home.nix` and `nixos.nix` are descriptive filenames, not special Nix syntax.
+`default.nix` is special: importing `./lsp` loads `./lsp/default.nix`.
+The directory names and four-space indentation are repository choices, not
+requirements imposed by Nix.
 
-## Local integration
+## Feature switches
 
-The local flake follows this repository's Nixpkgs input. Pass its inputs into
-NixOS modules so a local account module can select the shared home configuration:
+NixOS and Home Manager have separate module contexts. Set each switch in the
+context that owns the feature. The Hyprland option exists in both contexts:
+
+| Context | Option | Default | Controls |
+| --- | --- | --- | --- |
+| NixOS | `goggin-os.hyprland.enable` | `true` | System Hyprland, XWayland, and UWSM |
+| NixOS | `goggin-os.docker.enable` | `true` | Docker engine and Docker Compose |
+| Home Manager | `goggin-os.hyprland.enable` | `false` standalone | Linux desktop, Foot, Fuzzel, clipboard tools, and UWSM |
+| Home Manager | `goggin-os.development.enable` | `true` | Language tools and Rust source-path environment variable |
+| Home Manager | `goggin-os.nixvim.enable` | `true` | Configured Neovim and generated editor files |
+
+NixOS supplies a per-user desktop default that follows its system desktop
+switch. Individual users can override it. The non-desktop defaults preserve the
+existing profile; `mkEnableOption` normally defaults to `false`.
+
+Development tools now use `home.packages` on every platform. They are available
+to configured users rather than to every system account. `RUST_SRC_PATH` is
+likewise a Home Manager session variable. The compiler uses `pkgs.stdenv.cc`,
+which selects the native C toolchain for the platform. Docker remains a system
+service on NixOS; other hosts manage their own engine, such as Docker Desktop.
+
+## Standalone Home Manager on Linux or macOS
+
+Install Nix on the host first and enable the `nix-command` and `flakes`
+experimental features in its Nix configuration. In your own flake:
+
+```nix
+{
+    inputs = {
+        goggin-os.url = "git+file:///ABSOLUTE/PATH/TO/goggin-os?ref=main";
+        nixpkgs.follows = "goggin-os/nixpkgs";
+        home-manager.follows = "goggin-os/home-manager";
+    };
+
+    outputs = { goggin-os, nixpkgs, home-manager, ... }: {
+        homeConfigurations."alice@laptop" = home-manager.lib.homeManagerConfiguration {
+            pkgs = nixpkgs.legacyPackages.aarch64-linux;
+            modules = [
+                goggin-os.homeManagerModules.default
+                {
+                    home.username = "alice";
+                    home.homeDirectory = "/home/alice";
+                    home.stateVersion = "26.05";
+                    targets.genericLinux.enable = true;
+                }
+            ];
+        };
+    };
+}
+```
+
+Use the actual username, home directory, and platform. Supported evaluation
+platforms are `aarch64-linux`, `x86_64-linux`, `aarch64-darwin`, and
+`x86_64-darwin` at the current pins. On macOS, use `/Users/alice`, select the
+Darwin platform, and omit `targets.genericLinux.enable`: that option is for
+Linux distributions other than NixOS. Keep an existing Home Manager
+installation's original `home.stateVersion`.
+
+Nixvim's optional manual-docs package is enabled only when its pinned flake
+publishes it for the platform. This avoids the missing docs output on Intel
+macOS while retaining Neovim and its configured plugins.
+
+Build and activate from the consumer flake directory:
+
+```sh
+nix build '.#homeConfigurations."alice@laptop".activationPackage'
+./result/activate
+```
+
+Home Manager manages an existing account; it does not create a user or install
+an operating system. On standalone installations, source the generated
+`hm-session-vars.sh` from the login environment if the shell is not managed by
+Home Manager. Its usual location is
+`~/.nix-profile/etc/profile.d/hm-session-vars.sh`. Start a new login session after
+changing session variables. Personal Git identity belongs in the consumer's
+`programs.git.settings.user`.
+
+### Optional desktop on standalone Linux
+
+Set `goggin-os.hyprland.enable = true` in the Home Manager configuration. It
+installs Hyprland, its portal package, Foot, Fuzzel, Wayland clipboard tools, and
+UWSM. The shared bindings expect a UWSM-managed session; launch it with
+`uwsm start hyprland.desktop`. Home Manager's separate Hyprland systemd
+integration stays disabled because UWSM owns session lifetime.
+
+The host distribution must supply a working graphical login/session setup,
+GPU drivers, logind/seat access, D-Bus, a systemd user session, and the required
+portal/policy integration. Home Manager installs user packages and configuration;
+it cannot configure these host services. Non-NixOS graphics may also require
+host-specific NixGL configuration. These host choices stay in the consumer.
+Enabling this desktop on macOS produces a clear assertion failure.
+
+## NixOS integration
+
+The consumer flake follows the shared system Nixpkgs input:
 
 ```nix
 inputs = {
-  goggin-os.url = "git+file:///ABSOLUTE/PATH/TO/goggin-os?ref=main";
-  nixpkgs.follows = "goggin-os/nixpkgs";
+    goggin-os.url = "git+file:///ABSOLUTE/PATH/TO/goggin-os?ref=main";
+    nixpkgs.follows = "goggin-os/nixpkgs";
 };
 
 outputs = inputs@{ nixpkgs, goggin-os, ... }: {
-  nixosConfigurations.goggin-os = nixpkgs.lib.nixosSystem {
-    specialArgs = { inherit inputs; };
-    modules = [ goggin-os.nixosModules.default ./configuration.nix ];
-  };
+    nixosConfigurations.my-host = nixpkgs.lib.nixosSystem {
+        specialArgs = { inherit inputs; };
+        modules = [ goggin-os.nixosModules.default ./configuration.nix ];
+    };
 };
 ```
 
-In a local NixOS account module, use a username of your choice:
+In the local NixOS configuration:
 
 ```nix
 { inputs, ... }:
 {
-  users.users.alice.isNormalUser = true;
-  home-manager.users.alice = {
-    imports = [ inputs.goggin-os.homeManagerModules.default ];
-    home.stateVersion = "26.05";
-  };
+    users.users.alice.isNormalUser = true;
+    home-manager.users.alice = {
+        imports = [ inputs.goggin-os.homeManagerModules.default ];
+        home.stateVersion = "26.05";
+    };
 }
 ```
 
-The NixOS integration derives the username and home directory from the local
-account. Keep account groups, passwords, regional settings, keyboard layout,
-and Home Manager state version local. Existing Home Manager installations
-should retain their original state version. Define Git identity locally with
-`home-manager.users.<name>.programs.git.settings.user` if desired.
+NixOS derives the user's Home Manager account details and supplies the
+compositor/portal packages. UWSM manages the session. Keep passwords, groups,
+keyboard layout, VM rendering workarounds, and hardware settings local. Docker
+access groups are likewise a local account choice. There is no separate
+`home-manager switch` step when using this NixOS integration.
 
-The old custom `goggin-os.hyprland.users` option has been replaced by standard
-`home-manager.users`. The shared module no longer generates an `/etc` Hyprland
-file or manages config links through tmpfiles; Home Manager owns the user files.
+For a NixOS machine without this desktop or Docker:
 
-## Editing and applying shared changes
+```nix
+goggin-os.hyprland.enable = false;
+goggin-os.docker.enable = false;
+```
+
+The user desktop follows that system default. Per-user development tools and
+Neovim remain independently configurable:
+
+```nix
+home-manager.users.alice.goggin-os = {
+    development.enable = false;
+    nixvim.enable = false;
+};
+```
+
+## Consumer customization
+
+The aggregate exports preserve the current profile. Consumers can instead import
+individual features, with dependencies included by the exported module:
+
+| Context | Export | Includes |
+| --- | --- | --- |
+| Home Manager | `homeManagerModules.default` | Base apps and all user features |
+| Home Manager | `homeManagerModules.development` | Development options and language tools |
+| Home Manager | `homeManagerModules.nixvim` | Nixvim integration and editor configuration |
+| Home Manager | `homeManagerModules.hyprland` | Optional Linux desktop configuration |
+| NixOS | `nixosModules.default` | Base settings, Home Manager integration, Docker, and Hyprland |
+| NixOS | `nixosModules.docker` | Docker feature and its options |
+| NixOS | `nixosModules.hyprland` | System desktop plus Home Manager integration for its user defaults |
+
+For example, a standalone consumer can use just the editor:
+
+```nix
+modules = [
+    goggin-os.homeManagerModules.nixvim
+    ./home.nix
+];
+```
+
+This does not enable the shared development profile, Git, GitHub CLI, or desktop.
+Importing a feature together with the aggregate is supported and does not duplicate
+its contributions. Feature exports use stable module identities where wrappers
+include external integrations. The NixOS desktop bridge only contributes user
+settings when that user imports the matching Home Manager desktop feature.
+
+### Language selection and packages
+
+`goggin-os.development.languages.<name>.enable` defaults to `true`. A language
+contributes tools only when both its switch and `goggin-os.development.enable`
+are true. Explicit language enablement does not bypass the master switch.
+
+| Language name | Default packages |
+| --- | --- |
+| `javascript-typescript` | Node.js and TypeScript |
+| `python` | Python 3 |
+| `lua` | Lua and LuaRocks |
+| `rust` | rustc, Cargo, rustfmt, and the native C compiler |
+| `elixir` | Elixir and Erlang |
+| `scss` | Dart Sass |
+
+Each language also exposes a typed `packages` list. An ordinary assignment
+replaces that language's default list. Use native `home.packages` to add tools
+without replacing any defaults:
+
+```nix
+{ pkgs, ... }:
+{
+    goggin-os.development.languages = {
+        lua.enable = false;
+        python.packages = [
+            (pkgs.python3.withPackages (pythonPackages: [ pythonPackages.requests ]))
+        ];
+    };
+    home.packages = [ pkgs.ripgrep ];
+}
+```
+
+Replacing Rust's packages does not infer a new source tree. If using a custom
+Rust toolchain, set `home.sessionVariables.RUST_SRC_PATH` to its matching sources.
+The default source path is overridable with a normal assignment.
+
+Development switches deliberately do not control editor servers. A consumer can
+keep Python's LSP enabled while using a Python interpreter supplied by a project
+shell, or disable it through `programs.nixvim.lsp.servers.pyright.enable`.
+
+### Native application preferences
+
+Application preferences are leaf defaults, so consumers normally need no
+`mkForce`. Native settings remain the application interface; no second generic
+settings tree is required:
+
+```nix
+{
+    programs.git.enable = false;
+    programs.nixvim = {
+        opts.shiftwidth = 2;
+        plugins.blink-cmp.settings.completion.documentation.auto_show = false;
+        plugins.telescope.settings.defaults.path_display = [ "tail" ];
+    };
+}
+```
+
+Overriding one setting preserves sibling defaults. Raw Lua objects are atomic
+defaults, and can be replaced through the corresponding native raw-Lua option.
+Scalar preferences and option lists are defaults; additive package and mapping
+lists remain ordinary contributions. `mkBefore` and `mkAfter` affect ordering;
+they do not preserve lower-priority defaults replaced by your definition. Use
+`mkForce` deliberately when replacing an entire native list.
+
+On NixOS, choose the Docker engine through `virtualisation.docker.package` and
+Docker Compose through `goggin-os.docker.composePackage`. Both are typed package
+options. Docker feature enablement remains `goggin-os.docker.enable`.
+
+### Keybinding ownership and optional plugins
+
+These switches default to `true`:
+
+- `goggin-os.nixvim.keymaps.core.enable`: editor mappings, including tmux navigation.
+- `goggin-os.nixvim.keymaps.lsp.enable`: mappings installed on LSP attachment.
+- `goggin-os.nixvim.keymaps.telescope.enable`: the six Telescope mappings.
+
+Disable a group before supplying replacements to avoid duplicate bindings:
+
+```nix
+{
+    goggin-os.nixvim.keymaps.telescope.enable = false;
+    programs.nixvim.keymaps = [
+        {
+            mode = "n";
+            key = "<leader>ff";
+            action = "<cmd>Telescope find_files<cr>";
+            options.desc = "Find project files";
+        }
+    ];
+}
+```
+
+These switches control mappings only. They do not disable the plugins or language
+servers. Telescope mappings are omitted when Telescope itself is disabled; tmux
+navigation mappings are likewise omitted when its plugin is disabled. The save
+mapping uses native LSP formatting when none-ls is unavailable, and just saves
+when no formatter is attached. Completion's own keys remain native Blink settings.
+
+### Platform settings and integration requirements
+
+Consumers can supply separate native modules for each machine. Use
+`pkgs.stdenv.hostPlatform.isLinux` or `isDarwin` for OS-family defaults and keep
+NixOS-only services in the NixOS module context. Machine/OS modules can use
+ordinary assignments to override the shared profile defaults. Import order does
+not determine scalar override precedence; use explicit priorities if adding
+another layer of defaults. Selecting a Linux package set
+does not distinguish NixOS from another Linux distribution; import the explicit
+NixOS integration only on NixOS.
+
+Some assignments encode integration requirements rather than preferences:
+
+- The supplied Hyprland configuration uses `configType = "lua"`.
+- UWSM owns session lifetime: NixOS uses `withUWSM = true`, and Home Manager's
+  separate Hyprland systemd integration is disabled.
+- Blink's legacy `setupLspCapabilities` hook stays disabled because the pinned
+  Neovim/Blink integration registers capabilities natively.
+- Blink matcher downloads stay disabled; Nix supplies the native matcher.
+
+Changing these requires changing the associated integration too, rather than
+simply overriding a preference. Optional Nixvim manual docs retain their existing
+platform-capability default, including the fallback on Intel macOS.
+
+## Nix patterns used here
+
+- **Modules and imports:** `imports` composes modules through the module system.
+  It is different from the Nix language's `import`, which evaluates a file as
+  an expression. Imports are explicit so the dependency graph is easy to follow.
+- **Module arguments:** `{ config, lib, pkgs, ... }:` is a function. The module
+  system supplies evaluated settings, helper functions, and the selected package
+  set. Modules needing no arguments are plain attribute sets.
+- **Options versus config:** `options` declares the public interface and types;
+  `config` assigns values. A module with only settings may omit the explicit
+  `config` wrapper. When declaring options too, settings belong under `config`.
+- **Feature switches:** `lib.mkEnableOption` declares a documented boolean option.
+  `lib.mkIf` conditionally contributes settings while allowing the module system
+  to resolve its fixed point. Imports remain unconditional.
+- **Merging and priorities:** list definitions normally concatenate; conflicting
+  ordinary scalar definitions fail. `lib.mkDefault` provides a fallback that an
+  ordinary consumer definition can override. Do not use `mkForce` to conceal an
+  accidental conflict.
+- **Local names:** `let ... in` binds names inside one expression. `inherit name`
+  is shorthand for `name = name`; `inherit (pkgs) lib` selects a named attribute.
+  `with pkgs; [ ... ]` keeps package lists readable without hiding option names.
+- **Packages:** the SCSS module uses `mkDerivation (finalAttrs: { ... })` so the
+  package can refer to its own final name/version. A fixed source hash makes the
+  download reproducible. Its wrapper uses `lib.getExe pkgs.nodejs` to reference
+  the selected Node executable without relying on the user's PATH.
+- **Dependency pins:** `flake.lock` records exact revisions. Home Manager follows
+  the root Nixpkgs input. Nixvim intentionally retains its own compatible pin;
+  matching branch names alone do not guarantee identical library revisions.
+
+## Formatting and validation
+
+Formatting uses the pinned `nixfmt` through `treefmt`. Four-space indentation is
+configured in `treefmt.toml`, matching the existing Neovim formatter preference.
+The official formatter's standard default is two spaces; this is an intentional
+local preference.
+
+```sh
+nix fmt
+nix flake check
+```
+
+The checks cover formatting, language selection/package replacement, native
+consumer overrides, feature isolation/deduplication, and standalone Home Manager
+evaluation: defaults,
+individual development/editor switches, all features disabled, Linux desktop
+opt-in, and rejection of desktop enablement on macOS. Checks evaluate activation
+derivations; they do not activate a home or launch a graphical session.
+`nix flake check` builds checks for the current platform. For another platform,
+evaluate its check rather than attempting to execute foreign binaries:
+
+```sh
+nix eval --raw .#checks.aarch64-darwin.home-manager.drvPath
+```
+
+Git flakes include tracked files, including staged additions, but omit untracked
+files. Before adding new files to Git, use `path:` to include the whole working
+tree during validation:
+
+```sh
+nix flake check path:.
+nix run path:.#formatter.aarch64-linux -- --fail-on-change --no-cache
+```
+
+Select the actual host architecture for the formatter. `--fail-on-change` formats
+files and returns failure if changes were needed; use `nix flake check` when the
+checkout must remain untouched, since its formatting check runs on a copy.
+
+A module-only flake passing checks does not prove a consumer system builds.
+Validate the actual local NixOS integration without updating its lock or switching:
+
+```sh
+nix build --no-link --no-write-lock-file \
+    --override-input goggin-os path:/ABSOLUTE/PATH/TO/goggin-os \
+    /ABSOLUTE/PATH/TO/local-config#nixosConfigurations.my-host.config.system.build.toplevel
+```
+
+## Applying changes, updates, and recovery
+
+The existing local `git+file` input pins a committed revision on `main`. Commit
+shared changes before updating that consumer input:
 
 ```sh
 cd ~/goggin-os
-nvim modules/hyprland/appearance.nix
 git diff
 git add .
 git commit -m "Describe the configuration change"
 nix flake update goggin-os --flake ~/local-config
-sudo nixos-rebuild switch --flake /etc/nixos#goggin-os
+sudo nixos-rebuild build --flake ~/local-config#my-host
+sudo nixos-rebuild switch --flake ~/local-config#my-host
 ```
 
-The local input pins a committed revision on `main`; commit shared edits before
-updating it. Local file edits can be rebuilt directly without a Git commit.
-There is no separate `home-manager switch` step in this setup.
+For standalone Home Manager, update `goggin-os` in its consumer flake, rebuild
+its activation package, and activate it instead. Never automatically raise
+`home.stateVersion` or `system.stateVersion` when updating dependencies.
 
-## Configuring the desktop in Nix
+To update shared pins, run `nix flake update nixpkgs home-manager` in this repo,
+review the lock diff, run checks, and commit. Update Nixvim separately when
+intended. Its own Nixpkgs pin can change as part of that update.
 
-Hyprland's `settings.config` contains ordinary Nix attributes for appearance,
-input, and behavior. `settings.monitor` describes the monitor. Keybindings use
-Nix lists and helper functions; workspace bindings are generated with Nix.
-Small inline Lua expressions supply dispatchers and the startup callback where
-Hyprland's runtime API needs functions. No handwritten whole-file Lua config or
-`extraConfig` block is used.
+Back up application configuration before Home Manager takes ownership. Keep
+credentials, mutable authentication state, and machine-specific files outside
+this repository and the Nix store. GitHub CLI authentication remains mutable;
+configure its preferences declaratively through `programs.gh.settings`.
 
-Personal keyboard settings and VM rendering changes override
-`home-manager.users.<name>.wayland.windowManager.hyprland.settings.config`
-locally. Keep those choices out of the shared module. For example, a local VM
-can disable animations by setting that attribute's `animations.enabled` to false.
+On NixOS, recover with `sudo nixos-rebuild switch --rollback` or a previous boot
+generation. Restore the corresponding source/lock revisions too: switching a
+system generation does not revert Git or local files. Back up both the reusable
+repository and each consumer flake. Reload Hyprland from its running session
+after applying desktop settings.
 
-Neovim is managed through Nixvim. Add future editor settings under
-`programs.nixvim` in `modules/nixvim.nix`; the initial setup only enables Nixvim,
-with no custom plugins, themes, keymaps, or editor preferences. Nixvim uses its
-`nixos-26.05` branch and retains its own Nixpkgs pin. Apply editor changes using
-the same commit, local input update, and NixOS rebuild workflow above.
-
-Foot, Fuzzel, Git, and GitHub CLI settings go under their `programs.*`
-Home Manager options. Put personal application settings in the local account's
-Home Manager configuration. Clipboard tools use `home.packages`.
-
-Home Manager uses the system Hyprland and portal packages and disables its own
-Hyprland systemd integration; UWSM manages the graphical session. After changing
-Hyprland settings, rebuild and run `hyprctl reload` from its graphical session.
-
-GitHub's credential helper is configured declaratively. Authentication state
-remains in the user's mutable GitHub CLI host file, outside Git and the Nix store.
-Change GitHub CLI preferences with `programs.gh.settings` rather than modifying
-its generated config file with `gh config set`.
-
-## Updating dependencies
-
-```sh
-cd ~/goggin-os
-nix flake update nixpkgs home-manager
-git diff -- flake.lock
-git add flake.lock
-git commit -m "Update dependencies"
-nix flake update goggin-os --flake ~/local-config
-sudo nixos-rebuild build --flake /etc/nixos#goggin-os
-sudo nixos-rebuild switch --flake /etc/nixos#goggin-os
-```
-
-## Migration, recovery, and backups
-
-Back up existing application configs before Home Manager takes ownership.
-Preserve custom preferences in local Nix settings. The migration backs up the old
-manual Hyprland link and conflicting Git/GitHub files outside this repository.
-
-Use `sudo nixos-rebuild switch --rollback` or select a previous boot generation
-if activation breaks. Also restore the matching local files/lock or revert the
-shared commit before rebuilding. Rollback does not revert Git or local files.
-Back up both `~/goggin-os` and `~/local-config`. Local migration archives remain
-under `~/goggin-os-backups/`.
-
-References: [Home Manager manual](https://nix-community.github.io/home-manager/)
-and [NixOS manual](https://nixos.org/manual/nixos/stable/).
-
-## Adding application configuration
-
-Add system installations to `environment.systemPackages` in `modules/system.nix`.
-Add user package-only utilities to `home.packages` in `modules/user.nix`.
-Keep `programs.*.enable` in `user.nix` when Home Manager manages application
-configuration or integration as well as installing the program.
-
-Create a feature directory only when an application has substantive configuration
-beyond installation or basic enablement. Use `system.nix` and/or `user.nix` as
-entrypoints, with responsibility files such as `keymaps.nix` where useful.
-Import its entrypoint from the relevant central file. Keep imports explicit.
-The public flake exports remain the integration points for local configurations.
+References: [NixOS module manual](https://nixos.org/manual/nixos/stable/#sec-writing-modules),
+[Home Manager manual](https://nix-community.github.io/home-manager/), and
+[nixfmt](https://github.com/NixOS/nixfmt).

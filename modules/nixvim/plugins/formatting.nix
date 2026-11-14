@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 let
     # Prettierd uses this fallback only when the project has no Prettier config.
     # Keep it in the Nix store rather than depending on a mutable home file.
@@ -22,15 +22,15 @@ in
         ];
 
         plugins.none-ls = {
-            enable = true;
+            enable = lib.mkDefault true;
             sources.formatting = {
                 # Prettier formatting (:help null-ls and :help 'formatexpr').
                 # Project configuration takes precedence over these fallback settings.
                 prettierd = {
-                    enable = true;
+                    enable = lib.mkDefault true;
                     settings = {
-                        env.PRETTIERD_DEFAULT_CONFIG = "${prettierDefaults}";
-                        filetypes = [
+                        env.PRETTIERD_DEFAULT_CONFIG = lib.mkDefault "${prettierDefaults}";
+                        filetypes = lib.mkDefault [
                             "javascript"
                             "typescript"
                             "javascriptreact"
@@ -42,11 +42,11 @@ in
                         ];
                     };
                 };
-                stylua.enable = true;
-                shfmt.enable = true;
+                stylua.enable = lib.mkDefault true;
+                shfmt.enable = lib.mkDefault true;
                 leptosfmt = {
-                    enable = true;
-                    settings.args = [
+                    enable = lib.mkDefault true;
+                    settings.args = lib.mkDefault [
                         "--stdin"
                         "--rustfmt"
                     ];

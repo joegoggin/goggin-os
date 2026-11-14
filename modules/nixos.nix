@@ -1,0 +1,19 @@
+{ lib, pkgs, ... }:
+{
+
+    nix.settings.experimental-features = [
+        "nix-command"
+        "flakes"
+    ];
+
+    home-manager = {
+        useGlobalPkgs = lib.mkDefault true;
+        useUserPackages = lib.mkDefault true;
+    };
+
+    environment.systemPackages = with pkgs; [
+        git
+        nano
+    ];
+    fonts.packages = [ pkgs.dejavu_fonts ];
+}

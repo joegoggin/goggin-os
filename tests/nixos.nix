@@ -1,0 +1,116 @@
+# Linux-only module evaluations: no fixture is activated or built.
+{
+    nixpkgs,
+    modules,
+    homeModules,
+    pkgs,
+}:
+let
+    inherit (pkgs) lib;
+    mkSystem =
+        selected: extra:
+        nixpkgs.lib.nixosSystem {
+            system = pkgs.stdenv.hostPlatform.system;
+            modules = selected ++ [
+                {
+                    system.stateVersion = "26.05";
+                    boot.loader.grub.enable = false;
+                    fileSystems."/" = {
+                        device = "none";
+                        fsType = "tmpfs";
+                    };
+                }
+                extra
+            ];
+        };
+    docker = mkSystem [ modules.docker ] { goggin-os.docker.composePackage = pkgs.hello; };
+    desktop = mkSystem [ modules.hyprland ] {
+        users.users.desktop-test.isNormalUser = true;
+        home-manager.users.desktop-test = {
+            imports = [ homeModules.hyprland ];
+            home.stateVersion = "26.05";
+            programs.foot.enable = false;
+            wayland.windowManager.hyprland.settings = {
+                config.general.gaps_in = 12;
+                monitor.scale = 2;
+                on._args = [
+                    "hyprland.start"
+                    (lib.generators.mkLuaInline "function() end")
+                ];
+                bind = [
+                    {
+                        _args = [
+                            "SUPER + X"
+                            (lib.generators.mkLuaInline "hl.dsp.window.close()")
+                        ];
+                    }
+                ];
+            };
+        };
+    };
+    default = mkSystem [ modules.default ] {
+        users.users.feature-test.isNormalUser = true;
+        home-manager.users.feature-test = {
+            imports = [ homeModules.nixvim ];
+            home.stateVersion = "26.05";
+        };
+    };
+    combined = mkSystem [ modules.default modules.docker modules.hyprland ] {
+        users.users.feature-test.isNormalUser = true;
+        home-manager.users.feature-test = {
+            imports = [ homeModules.nixvim ];
+            home.stateVersion = "26.05";
+        };
+    };
+    user = default.config.home-manager.users.feature-test;
+    packages =
+        system: lib.sort builtins.lessThan (map (p: p.outPath) system.config.environment.systemPackages);
+    tests = [
+        docker.config.virtualisation.docker.enable
+        (!docker.config.programs.hyprland.enable)
+        (!(docker.options ? home-manager))
+        (lib.any (p: p.outPath == pkgs.hello.outPath) docker.config.environment.systemPackages)
+        desktop.config.programs.hyprland.enable
+        (
+            desktop.config.home-manager.users.desktop-test.wayland.windowManager.hyprland.settings.config.general.gaps_in
+            == 12
+        )
+        (
+            desktop.config.home-manager.users.desktop-test.wayland.windowManager.hyprland.settings.config.general.gaps_out
+            == 8
+        )
+        (
+            desktop.config.home-manager.users.desktop-test.wayland.windowManager.hyprland.settings.monitor.scale
+            == 2
+        )
+        (
+            desktop.config.home-manager.users.desktop-test.wayland.windowManager.hyprland.settings.monitor.mode
+            == "preferred"
+        )
+        (
+            builtins.length desktop.config.home-manager.users.desktop-test.wayland.windowManager.hyprland.settings.bind
+            == 30
+        )
+        (
+            builtins.length desktop.config.home-manager.users.desktop-test.wayland.windowManager.hyprland.settings.on._args
+            == 2
+        )
+        (!desktop.config.home-manager.users.desktop-test.programs.foot.enable)
+        (!desktop.config.virtualisation.docker.enable)
+        user.programs.nixvim.enable
+        (!user.wayland.windowManager.hyprland.enable)
+        (!(lib.hasAttrByPath [ "goggin-os" "hyprland" ] user))
+        (packages default == packages combined)
+        (lib.all (a: a.assertion) default.config.assertions)
+        (lib.all (a: a.assertion) combined.config.assertions)
+    ];
+in
+assert lib.assertMsg (lib.all (x: x) tests) "NixOS feature exports failed";
+{
+    dockerIsolated = true;
+    desktopIsolated = true;
+    editorOnlyUser = true;
+    composeReplacement = true;
+    desktopOverrides = true;
+    coimportsDeduplicated = true;
+}

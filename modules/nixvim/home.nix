@@ -1,0 +1,47 @@
+{
+    config,
+    lib,
+    pkgs,
+    ...
+}:
+{
+    imports = [
+        ./core/options.nix
+        ./core/globals.nix
+        ./core/keymaps.nix
+        ./plugins/tmux-navigator.nix
+        ./plugins/telescope.nix
+        ./lsp
+        ./plugins/completion.nix
+        ./plugins/formatting.nix
+    ];
+
+    options.goggin-os.nixvim.enable = lib.mkEnableOption "the configured Neovim editor" // {
+        default = true;
+    };
+
+    options.goggin-os.nixvim.keymaps = {
+        core.enable = lib.mkEnableOption "the shared editor mappings" // {
+            default = true;
+        };
+        lsp.enable = lib.mkEnableOption "the shared LSP attachment mappings" // {
+            default = true;
+        };
+        telescope.enable = lib.mkEnableOption "the shared Telescope mappings" // {
+            default = true;
+        };
+    };
+
+    # The native enable option gates installation and generated user files.
+    config.programs.nixvim = {
+        enable = lib.mkDefault config.goggin-os.nixvim.enable;
+        # The pinned Nixvim flake does not publish optional manual docs for
+        # every platform. Test that capability instead of hard-coding a CPU.
+        enableMan = lib.mkDefault (
+            lib.hasAttrByPath [
+                pkgs.stdenv.hostPlatform.system
+                "man-docs"
+            ] config.programs.nixvim.flake.packages
+        );
+    };
+}

@@ -1,4 +1,4 @@
-{ ... }:
+{ lib, ... }:
 {
-    wayland.windowManager.hyprland.settings.config.input.follow_mouse = 1;
+    wayland.windowManager.hyprland.settings.config.input.follow_mouse = lib.mkDefault 1;
 }

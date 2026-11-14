@@ -1,0 +1,49 @@
+{
+    config,
+    lib,
+    pkgs,
+    ...
+}:
+let
+    cfg = config.goggin-os.hyprland;
+in
+{
+    imports = [
+        ./appearance.nix
+        ./layout.nix
+        ./input.nix
+        ./monitors.nix
+        ./keymaps.nix
+        ./startup.nix
+    ];
+
+    # Standalone Home Manager defaults to portable tools only. NixOS supplies
+    # a per-user default through home-manager.sharedModules.
+    options.goggin-os.hyprland.enable = lib.mkEnableOption "the Linux Hyprland desktop";
+
+    config = lib.mkMerge [
+        {
+            assertions = [
+                {
+                    assertion = !cfg.enable || pkgs.stdenv.hostPlatform.isLinux;
+                    message = "goggin-os.hyprland.enable requires Linux; disable it on macOS.";
+                }
+            ];
+        }
+        (lib.mkIf (cfg.enable && pkgs.stdenv.hostPlatform.isLinux) {
+            wayland.windowManager.hyprland = {
+                enable = lib.mkDefault true;
+                configType = "lua";
+                # UWSM manages session lifetime on both NixOS and standalone Linux.
+                systemd.enable = false;
+            };
+
+            programs.foot.enable = lib.mkDefault true;
+            programs.fuzzel.enable = lib.mkDefault true;
+            home.packages = with pkgs; [
+                wl-clipboard
+                uwsm
+            ];
+        })
+    ];
+}
