@@ -9,6 +9,7 @@ let
 in
 {
     imports = [
+        ./ghostty.nix
         ./appearance.nix
         ./layout.nix
         ./input.nix
@@ -38,7 +39,6 @@ in
                 systemd.enable = false;
             };
 
-            programs.foot.enable = lib.mkDefault true;
             programs.fuzzel.enable = lib.mkDefault true;
             home.packages = with pkgs; [
                 wl-clipboard

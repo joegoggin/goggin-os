@@ -66,10 +66,12 @@
                     imports = [
                         self.homeManagerModules.hyprland
                         self.homeManagerModules.nixvim
+                        self.homeManagerModules.yazi
                         self.homeManagerModules.development
                         ./modules/home.nix
                     ];
                 };
+                yazi = ./modules/yazi/home.nix;
                 development = ./modules/development/home.nix;
                 nixvim = {
                     key = "goggin-os/home/nixvim";
@@ -133,6 +135,8 @@
                             }
                         )
                     );
+
+                    yazi-workflows = import ./tests/yazi.nix { inherit pkgs; };
 
                     formatting =
                         pkgs.runCommand "nix-formatting-check"

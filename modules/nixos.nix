@@ -15,5 +15,9 @@
         git
         nano
     ];
-    fonts.packages = [ pkgs.dejavu_fonts ];
+    fonts.packages = with pkgs; [
+        dejavu_fonts
+        nerd-fonts.caskaydia-cove
+    ];
+    fonts.fontconfig.defaultFonts.monospace = lib.mkDefault [ "CaskaydiaCove Nerd Font" ];
 }

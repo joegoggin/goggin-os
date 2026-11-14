@@ -19,18 +19,47 @@ let
             ];
         };
     editor = mkHome [ modules.nixvim ];
+    yazi = mkHome [ modules.yazi ];
+    yaziDisabled = mkHome [
+        modules.yazi
+        { goggin-os.yazi.enable = false; }
+    ];
+    yaziNativeDisabled = mkHome [
+        modules.yazi
+        { programs.yazi.enable = false; }
+    ];
+    yaziCustomized = mkHome [
+        modules.yazi
+        { programs.yazi.settings.mgr.show_hidden = false; }
+    ];
     development = mkHome [ modules.development ];
     desktop = mkHome [ modules.hyprland ];
     default = mkHome [ modules.default ];
     combined = mkHome [
         modules.default
         modules.nixvim
+        modules.yazi
         modules.development
         modules.hyprland
     ];
     paths = home: lib.sort builtins.lessThan (map (p: p.outPath) home.config.home.packages);
     mappings = home: map (m: { inherit (m) mode key; }) home.config.programs.nixvim.keymaps;
     tests = [
+        yazi.config.programs.yazi.enable
+        yazi.config.programs.bash.enable
+        (!yazi.config.programs.git.enable)
+        (!(lib.hasAttrByPath [ "programs" "nixvim" ] yazi.config))
+        (yazi.config.programs.yazi.settings.mgr.show_hidden)
+        (!yaziCustomized.config.programs.yazi.settings.mgr.show_hidden)
+        (yaziCustomized.config.programs.yazi.settings.tasks.suppress_preload)
+        (yazi.config.programs.yazi.plugins.git.settings.order == 1500)
+        (yazi.config.xdg.configFile ? "yazi/init.lua")
+        (!yaziDisabled.config.programs.yazi.enable)
+        (!(yaziDisabled.config.xdg.configFile ? "yazi/yazi.toml"))
+        (!yaziDisabled.config.programs.bash.enable)
+        (!yaziNativeDisabled.config.programs.yazi.enable)
+        (!(yaziNativeDisabled.config.xdg.configFile ? "yazi/plugins/tmux-session.yazi"))
+        (default.config.programs.yazi.keymap == combined.config.programs.yazi.keymap)
         editor.config.programs.nixvim.enable
         (!editor.config.programs.git.enable)
         (!editor.config.programs.gh.enable)

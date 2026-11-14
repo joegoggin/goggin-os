@@ -29,7 +29,10 @@ let
         home-manager.users.desktop-test = {
             imports = [ homeModules.hyprland ];
             home.stateVersion = "26.05";
-            programs.foot.enable = false;
+            programs.ghostty = {
+                enable = false;
+                settings.font-size = 16;
+            };
             wayland.windowManager.hyprland.settings = {
                 config.general.gaps_in = 12;
                 monitor.scale = 2;
@@ -95,7 +98,10 @@ let
             builtins.length desktop.config.home-manager.users.desktop-test.wayland.windowManager.hyprland.settings.on._args
             == 2
         )
-        (!desktop.config.home-manager.users.desktop-test.programs.foot.enable)
+        (!desktop.config.home-manager.users.desktop-test.programs.ghostty.enable)
+        (!(desktop.config.home-manager.users.desktop-test.xdg.configFile ? "ghostty/config"))
+        (desktop.config.home-manager.users.desktop-test.programs.ghostty.settings.font-size == [ 16 ])
+        (desktop.config.home-manager.users.desktop-test.programs.ghostty.settings.theme == [ "Matrix" ])
         (!desktop.config.virtualisation.docker.enable)
         user.programs.nixvim.enable
         (!user.wayland.windowManager.hyprland.enable)

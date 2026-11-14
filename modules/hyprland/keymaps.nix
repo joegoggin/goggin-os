@@ -13,7 +13,7 @@ let
 in
 {
     wayland.windowManager.hyprland.settings.bind = [
-        (bind "SUPER + Return" (call "dsp.exec_cmd" "foot"))
+        (bind "SUPER + Return" (call "dsp.exec_cmd" "ghostty"))
         (bind "SUPER + D" (call "dsp.exec_cmd" "fuzzel"))
         (bind "SUPER + Q" (callWithoutArgs "dsp.window.close"))
         (bind "SUPER + SHIFT + E" (call "dsp.exec_cmd" "uwsm stop"))

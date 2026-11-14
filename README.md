@@ -9,7 +9,7 @@ consumer configuration, outside this repository.
 
 The flake exports two entry points:
 
-- `homeManagerModules.default`: Git, GitHub CLI, Neovim, development tools, and an
+- `homeManagerModules.default`: Git, GitHub CLI, Neovim, Yazi, development tools, and an
   optional Linux desktop. It works with standalone Home Manager or NixOS.
 - `nixosModules.default`: NixOS settings, Home Manager integration, Docker, and
   system Hyprland/UWSM support. Import this only into a NixOS configuration.
@@ -63,8 +63,9 @@ context that owns the feature. The Hyprland option exists in both contexts:
 | --- | --- | --- | --- |
 | NixOS | `goggin-os.hyprland.enable` | `true` | System Hyprland, XWayland, and UWSM |
 | NixOS | `goggin-os.docker.enable` | `true` | Docker engine and Docker Compose |
-| Home Manager | `goggin-os.hyprland.enable` | `false` standalone | Linux desktop, Foot, Fuzzel, clipboard tools, and UWSM |
+| Home Manager | `goggin-os.hyprland.enable` | `false` standalone | Linux desktop, Ghostty, Fuzzel, clipboard tools, and UWSM |
 | Home Manager | `goggin-os.development.enable` | `true` | Language tools and Rust source-path environment variable |
+| Home Manager | `goggin-os.yazi.enable` | `true` | Yazi, plugins, dependencies, and Bash integration |
 | Home Manager | `goggin-os.nixvim.enable` | `true` | Configured Neovim and generated editor files |
 
 NixOS supplies a per-user desktop default that follows its system desktop
@@ -136,7 +137,7 @@ changing session variables. Personal Git identity belongs in the consumer's
 ### Optional desktop on standalone Linux
 
 Set `goggin-os.hyprland.enable = true` in the Home Manager configuration. It
-installs Hyprland, its portal package, Foot, Fuzzel, Wayland clipboard tools, and
+installs Hyprland, its portal package, Ghostty, Fuzzel, Wayland clipboard tools, and
 UWSM. The shared bindings expect a UWSM-managed session; launch it with
 `uwsm start hyprland.desktop`. Home Manager's separate Hyprland systemd
 integration stays disabled because UWSM owns session lifetime.
@@ -211,6 +212,7 @@ individual features, with dependencies included by the exported module:
 | --- | --- | --- |
 | Home Manager | `homeManagerModules.default` | Base apps and all user features |
 | Home Manager | `homeManagerModules.development` | Development options and language tools |
+| Home Manager | `homeManagerModules.yazi` | Yazi configuration and custom workflows |
 | Home Manager | `homeManagerModules.nixvim` | Nixvim integration and editor configuration |
 | Home Manager | `homeManagerModules.hyprland` | Optional Linux desktop configuration |
 | NixOS | `nixosModules.default` | Base settings, Home Manager integration, Docker, and Hyprland |
@@ -467,3 +469,56 @@ after applying desktop settings.
 References: [NixOS module manual](https://nixos.org/manual/nixos/stable/#sec-writing-modules),
 [Home Manager manual](https://nix-community.github.io/home-manager/), and
 [nixfmt](https://github.com/NixOS/nixfmt).
+
+## Yazi
+
+Yazi is enabled by default and can be imported independently with
+`homeManagerModules.yazi`. Disable it with `goggin-os.yazi.enable = false`
+or the native `programs.yazi.enable = false`. Preferences use native
+`programs.yazi.settings`, `keymap`, and `plugins` options. Scalar defaults can
+be overridden normally; use `lib.mkForce` to replace contributed binding lists.
+
+Launch with `y` in Bash to change the shell directory when quitting and support
+tmux session handoff. The module enables Home Manager Bash initialization;
+it also supplies `y` when Home Manager Zsh is enabled. It does not change the
+login shell. Start a new shell after activation. Launching `yazi` directly
+works for file management, but tmux attachment requires `y`.
+
+Custom bindings:
+
+- `s`: on a directory, select a matching tmux session or create one. A session
+  handoff exits Yazi, then attaches outside tmux or switches clients inside it.
+- `t`: toggle a regular filename between `[ ] - name` and `[x] - name`.
+  Existing destination files are never overwritten.
+- `T`: create a tab in the current directory.
+- `g p` / `g t`: go to `~/Projects` / `~/Templates`.
+- Input `u`: undo without the stock visual-mode lowercase action.
+
+Hidden files are shown, mouse drag is disabled, and preview preloading is
+suppressed. Other stock settings and bindings follow the pinned Yazi package,
+including the default `[1, 4, 3]` layout. Git status and its setup are managed
+through Home Manager; no `ya pkg` installation step is needed. Only the custom
+tmux plugin remains Lua. The watched-file helper is packaged by Nix with an
+absolute store path. Search/preview tools, tmux, Git, media metadata tools, and
+Linux desktop opening support are supplied declaratively. Zoxide integration
+is enabled so directory history can be used with Yazi's `Z` binding.
+
+## Ghostty
+
+The Linux Hyprland desktop enables Ghostty, launches it at login, and binds
+`Super+Return` to open a terminal. It replaces Foot as the shared desktop default.
+Ghostty settings are generated through `programs.ghostty.settings` in
+`modules/hyprland/ghostty.nix`; no external config file is copied.
+
+The defaults match the local Ghostty setup: Matrix theme, palette entries 1/9
+set to `#E83151` and 5/13 to `#663F46`, CaskaydiaCove Nerd Font at 18 points,
+80% background opacity, hidden GTK titlebar and window decorations, and no
+close confirmation. The NixOS profile supplies the Nerd Font. Standalone
+Home Manager desktop consumers must make that font available on their host.
+
+Override native settings normally, for example
+`programs.ghostty.settings.font-size = 16;`. Disable the application through
+`programs.ghostty.enable = false` and supply your own desktop launch commands
+when using another terminal. Ghostty is disabled when the desktop feature is
+disabled, including portable profiles on macOS. Home Manager supplies Ghostty's
+shell integration and Linux systemd/D-Bus integration.

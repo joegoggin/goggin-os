@@ -29,6 +29,7 @@ let
         goggin-os = {
             development.enable = false;
             nixvim.enable = false;
+            yazi.enable = false;
             hyprland.enable = false;
         };
     };
@@ -52,14 +53,20 @@ let
         default.config.programs.gh.enable
         (!default.config.wayland.windowManager.hyprland.enable)
         (!default.config.programs.foot.enable)
+        (!default.config.programs.ghostty.enable)
+        (!(default.config.xdg.configFile ? "ghostty/config"))
         (!default.config.programs.fuzzel.enable)
         (default.config.home.sessionVariables ? RUST_SRC_PATH)
         (!(withoutDevelopment.config.home.sessionVariables ? RUST_SRC_PATH))
         withoutDevelopment.config.programs.nixvim.enable
         (!withoutNixvim.config.programs.nixvim.enable)
         (!(withoutNixvim.config.xdg.configFile ? "nvim/init.lua"))
+        (!minimal.config.programs.yazi.enable)
         minimal.config.programs.git.enable
         minimal.config.programs.gh.enable
+        (if isLinux then desktop.config.programs.ghostty.enable else true)
+        (if isLinux then !desktop.config.programs.foot.enable else true)
+        (if isLinux then desktop.config.programs.ghostty.settings.font-size == [ 18.0 ] else true)
         (if isLinux then valid desktop else !(builtins.tryEval desktop.activationPackage.drvPath).success)
         (if isLinux then desktop.config.wayland.windowManager.hyprland.package != null else true)
     ];
