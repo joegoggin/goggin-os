@@ -5,6 +5,91 @@ for system services and desktop integration. Portable tools are managed per user
 Hardware, accounts, regional settings, and machine workarounds belong in the
 consumer configuration, outside this repository.
 
+## Install GogginOS on a fresh NixOS system
+
+Start with a bootable NixOS 26.05 installation on x86-64 or ARM64, a working
+network connection, and a regular user account with sudo access. Use the
+installer's existing `/etc/nixos/configuration.nix` and
+`hardware-configuration.nix`. The steps below use `joe` as the example
+username and `goggin-os` as the flake output name.
+
+1. Back up the installed configuration before editing it.
+
+   ```sh
+   sudo cp -a /etc/nixos "/etc/nixos.before-goggin-os-$(date +%Y%m%d-%H%M%S)"
+   ```
+
+2. Clone GogginOS as your regular user. Use a GitHub account with access to
+   the repository if prompted.
+
+   ```sh
+   nix-shell -p git --run 'git clone https://github.com/joegoggin/goggin-os.git "$HOME/goggin-os"'
+   ```
+
+3. Create `/etc/nixos/flake.nix` with `sudoedit`. If your installation already
+   uses a flake, merge the GogginOS input and module into its existing host
+   output and use that output name in the rebuild commands. Replace `/home/joe/goggin-os` with the absolute path to
+   your clone.
+
+   ```nix
+   {
+       inputs = {
+           goggin-os.url = "git+file:///home/joe/goggin-os?ref=main";
+           nixpkgs.follows = "goggin-os/nixpkgs";
+       };
+
+       outputs = inputs@{ nixpkgs, goggin-os, ... }: {
+           nixosConfigurations.goggin-os = nixpkgs.lib.nixosSystem {
+               specialArgs = { inherit inputs; };
+               modules = [
+                   goggin-os.nixosModules.default
+                   ./configuration.nix
+               ];
+           };
+       };
+   }
+   ```
+
+4. Edit `/etc/nixos/configuration.nix` with `sudoedit`. Add `inputs` to the
+   existing module arguments, for example `{ config, pkgs, inputs, ... }:`.
+   Add the following inside the existing module body and replace `joe`
+   with your installed username.
+
+   ```nix
+   home-manager.users.joe = {
+       imports = [ inputs.goggin-os.homeManagerModules.default ];
+       home.stateVersion = "26.05";
+   };
+   ```
+
+   Keep the installer-generated hardware import, boot settings, user
+   declaration, and `system.stateVersion`. For an existing Home Manager
+   profile, keep its original `home.stateVersion` and add the GogginOS
+   import to that profile. GogginOS enables Docker and Hyprland by default.
+   For a terminal-only setup, add `goggin-os.hyprland.enable = false;` and
+   `goggin-os.docker.enable = false;` to the NixOS module body.
+
+5. Build the configuration, then activate it once the build succeeds.
+   The flags enable flakes for the first rebuild. The GogginOS module
+   enables them in the resulting system. Keep the generated
+   `/etc/nixos/flake.lock` to reproduce the same dependency versions.
+
+   ```sh
+   sudo nixos-rebuild build --flake /etc/nixos#goggin-os --extra-experimental-features 'nix-command flakes'
+   sudo nixos-rebuild switch --flake /etc/nixos#goggin-os --extra-experimental-features 'nix-command flakes'
+   ```
+
+6. Sign out and back in as the configured user. Run `nvim --version` and
+   `yazi --version` to verify the default Home Manager tools. If Hyprland
+   is enabled, select its UWSM session from your graphical login screen,
+   or run `uwsm start hyprland.desktop` from a local text console. NixOS
+   activates the Home Manager profile during the rebuild.
+
+If you need to restore the previous system generation, run
+`sudo nixos-rebuild switch --rollback` or select the previous generation
+in the boot menu. Use the backup from step 1 to recover the original
+configuration files.
+
 ## Module contexts and layout
 
 The flake exports two entry points:
@@ -94,13 +179,13 @@ experimental features in its Nix configuration. In your own flake:
     };
 
     outputs = { goggin-os, nixpkgs, home-manager, ... }: {
-        homeConfigurations."alice@laptop" = home-manager.lib.homeManagerConfiguration {
+        homeConfigurations."joe@laptop" = home-manager.lib.homeManagerConfiguration {
             pkgs = nixpkgs.legacyPackages.aarch64-linux;
             modules = [
                 goggin-os.homeManagerModules.default
                 {
-                    home.username = "alice";
-                    home.homeDirectory = "/home/alice";
+                    home.username = "joe";
+                    home.homeDirectory = "/home/joe";
                     home.stateVersion = "26.05";
                     targets.genericLinux.enable = true;
                 }
@@ -112,7 +197,7 @@ experimental features in its Nix configuration. In your own flake:
 
 Use the actual username, home directory, and platform. Supported evaluation
 platforms are `aarch64-linux`, `x86_64-linux`, `aarch64-darwin`, and
-`x86_64-darwin` at the current pins. On macOS, use `/Users/alice`, select the
+`x86_64-darwin` at the current pins. On macOS, use `/Users/joe`, select the
 Darwin platform, and omit `targets.genericLinux.enable`: that option is for
 Linux distributions other than NixOS. Keep an existing Home Manager
 installation's original `home.stateVersion`.
@@ -124,7 +209,7 @@ macOS while retaining Neovim and its configured plugins.
 Build and activate from the consumer flake directory:
 
 ```sh
-nix build '.#homeConfigurations."alice@laptop".activationPackage'
+nix build '.#homeConfigurations."joe@laptop".activationPackage'
 ./result/activate
 ```
 
@@ -174,8 +259,8 @@ In the local NixOS configuration:
 ```nix
 { inputs, ... }:
 {
-    users.users.alice.isNormalUser = true;
-    home-manager.users.alice = {
+    users.users.joe.isNormalUser = true;
+    home-manager.users.joe = {
         imports = [ inputs.goggin-os.homeManagerModules.default ];
         home.stateVersion = "26.05";
     };
@@ -199,7 +284,7 @@ The user desktop follows that system default. Per-user development tools and
 Neovim remain independently configurable:
 
 ```nix
-home-manager.users.alice.goggin-os = {
+home-manager.users.joe.goggin-os = {
     development.enable = false;
     nixvim.enable = false;
 };
@@ -750,7 +835,7 @@ set the account shell in your consumer configuration:
 ```nix
 { pkgs, ... }:
 {
-    users.users.alice.shell = pkgs.zsh;
+    users.users.joe.shell = pkgs.zsh;
 }
 ```
 
