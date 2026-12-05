@@ -27,6 +27,25 @@ in
     programs.nixvim = { config, ... }: {
         config = lib.mkIf (theme.enable && config.enable) {
             opts.background = lib.mkDefault theme.polarity;
+            extraConfigLuaPost = ''
+                local function clear_editor_background()
+                    for _, name in ipairs({
+                        "Normal", "NormalNC", "CursorLine", "LineNr", "CursorLineNr",
+                        "SignColumn", "TabLine", "TabLineFill", "TabLineSel", "MatchParen",
+                    }) do
+                        local highlight = vim.api.nvim_get_hl(0, { name = name, link = false })
+                        highlight.bg = "None"
+                        highlight.ctermbg = "None"
+                        vim.api.nvim_set_hl(0, name, highlight)
+                    end
+                end
+
+                clear_editor_background()
+                vim.api.nvim_create_autocmd("ColorScheme", {
+                    group = vim.api.nvim_create_augroup("TransparentEditorBackground", { clear = true }),
+                    callback = clear_editor_background,
+                })
+            '';
             colorschemes.base16 = {
                 enable = lib.mkDefault true;
                 colorscheme = lib.mapAttrs (_: lib.mkDefault) base16;
