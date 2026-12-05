@@ -162,7 +162,7 @@ context that owns the feature. The Hyprland option exists in both contexts:
 
 | Context | Option | Default | Controls |
 | --- | --- | --- | --- |
-| NixOS | `goggin-os.hyprland.enable` | `true` | System Hyprland, XWayland, and UWSM |
+| NixOS | `goggin-os.hyprland.enable` | `true` | System Hyprland, XWayland, UWSM, and Vivaldi |
 | NixOS | `goggin-os.docker.enable` | `true` | Docker engine and Docker Compose |
 | Home Manager | `goggin-os.hyprland.enable` | `false` standalone | Linux desktop, Ghostty, Fuzzel, clipboard tools, and UWSM |
 | Home Manager | `goggin-os.development.enable` | `true` | OpenAI Codex CLI, language tools, and Rust source-path environment variable |

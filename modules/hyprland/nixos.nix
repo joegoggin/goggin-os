@@ -1,4 +1,9 @@
-{ config, lib, ... }:
+{
+    config,
+    lib,
+    pkgs,
+    ...
+}:
 let
     cfg = config.goggin-os.hyprland;
 in
@@ -13,6 +18,9 @@ in
             withUWSM = true;
             xwayland.enable = lib.mkDefault true;
         };
+
+        nixpkgs.config.allowUnfreePackages = lib.optional cfg.enable "vivaldi";
+        environment.systemPackages = lib.mkIf cfg.enable [ pkgs.vivaldi ];
 
         # NixOS owns the compositor and portal packages. The Home Manager
         # profile supplies user settings, with a default that follows this switch.
