@@ -19,14 +19,30 @@ username and `goggin-os` as the flake output name.
    sudo cp -a /etc/nixos "/etc/nixos.before-goggin-os-$(date +%Y%m%d-%H%M%S)"
    ```
 
-2. Clone GogginOS as your regular user. Use a GitHub account with access to
+2. Enable flakes on the installed system. If flakes already work on
+   this machine, skip this step. On a fresh non-flake installation, edit
+   `/etc/nixos/configuration.nix` with `sudoedit` and add this inside the
+   existing module body.
+
+   ```nix
+   nix.settings.experimental-features = [ "nix-command" "flakes" ];
+   ```
+
+   Apply the setting before adding the GogginOS flake or Home Manager
+   configuration.
+
+   ```sh
+   sudo nixos-rebuild switch
+   ```
+
+3. Clone GogginOS as your regular user. Use a GitHub account with access to
    the repository if prompted.
 
    ```sh
    nix-shell -p git --run 'git clone https://github.com/joegoggin/goggin-os.git "$HOME/goggin-os"'
    ```
 
-3. Create `/etc/nixos/flake.nix` with `sudoedit`. If your installation already
+4. Create `/etc/nixos/flake.nix` with `sudoedit`. If your installation already
    uses a flake, merge the GogginOS input and module into its existing host
    output and use that output name in the rebuild commands. Replace `/home/joe/goggin-os` with the absolute path to
    your clone.
@@ -50,7 +66,7 @@ username and `goggin-os` as the flake output name.
    }
    ```
 
-4. Edit `/etc/nixos/configuration.nix` with `sudoedit`. Add `inputs` to the
+5. Edit `/etc/nixos/configuration.nix` with `sudoedit`. Add `inputs` to the
    existing module arguments, for example `{ config, pkgs, inputs, ... }:`.
    Add the following inside the existing module body and replace `joe`
    with your installed username.
@@ -69,17 +85,16 @@ username and `goggin-os` as the flake output name.
    For a terminal-only setup, add `goggin-os.hyprland.enable = false;` and
    `goggin-os.docker.enable = false;` to the NixOS module body.
 
-5. Build the configuration, then activate it once the build succeeds.
-   The flags enable flakes for the first rebuild. The GogginOS module
-   enables them in the resulting system. Keep the generated
+6. Build the configuration, then activate it once the build succeeds.
+   Keep the generated
    `/etc/nixos/flake.lock` to reproduce the same dependency versions.
 
    ```sh
-   sudo nixos-rebuild build --flake /etc/nixos#goggin-os --extra-experimental-features 'nix-command flakes'
-   sudo nixos-rebuild switch --flake /etc/nixos#goggin-os --extra-experimental-features 'nix-command flakes'
+   sudo nixos-rebuild build --flake /etc/nixos#goggin-os
+   sudo nixos-rebuild switch --flake /etc/nixos#goggin-os
    ```
 
-6. Sign out and back in as the configured user. Run `nvim --version` and
+7. Sign out and back in as the configured user. Run `nvim --version` and
    `yazi --version` to verify the default Home Manager tools. If Hyprland
    is enabled, select its UWSM session from your graphical login screen,
    or run `uwsm start hyprland.desktop` from a local text console. NixOS
