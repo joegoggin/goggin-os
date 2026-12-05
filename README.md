@@ -387,6 +387,10 @@ shell, or disable it through `programs.nixvim.lsp.servers.pyright.enable`.
 
 ### Native application preferences
 
+GogginOS sets `EDITOR` and `VISUAL` to `nvim` when Nixvim is enabled. To
+choose another default editor, set `programs.nixvim.defaultEditor = false;`
+in your Home Manager configuration and configure your preferred editor there.
+
 Application preferences are leaf defaults, so consumers normally need no
 `mkForce`. Native settings remain the application interface; no second generic
 settings tree is required:
@@ -614,7 +618,9 @@ is enabled so directory history can be used with Yazi's `Z` binding.
 ## Ghostty
 
 The Linux Hyprland desktop enables Ghostty, launches it at login, and binds
-`Super+Return` to open a terminal. It replaces Foot as the shared desktop default.
+`Alt+Enter` to open a terminal. `Alt+Space` opens Fuzzel, and `Alt+V` opens
+Vivaldi. Standalone Home Manager users need Vivaldi on their `PATH` for the
+browser shortcut. Ghostty is the shared desktop terminal.
 Ghostty settings are generated through `programs.ghostty.settings` in
 `modules/ghostty/home.nix`; no external config file is copied.
 

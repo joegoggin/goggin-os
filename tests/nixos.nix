@@ -92,7 +92,7 @@ let
         )
         (
             builtins.length desktop.config.home-manager.users.desktop-test.wayland.windowManager.hyprland.settings.bind
-            == 30
+            == 36
         )
         (
             builtins.length desktop.config.home-manager.users.desktop-test.wayland.windowManager.hyprland.settings.on._args
