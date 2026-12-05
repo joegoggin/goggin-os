@@ -8,50 +8,51 @@ consumer configuration, outside this repository.
 ## Install GogginOS on a fresh NixOS system
 
 Start with a bootable NixOS 26.05 installation on x86-64 or ARM64, a working
-network connection, and a regular user account with sudo access. Use the
-installer's existing `/etc/nixos/configuration.nix` and
-`hardware-configuration.nix`. The steps below use `joe` as the example
-username and `goggin-os` as the flake output name.
+network connection, and a regular user account with sudo access. Keep the
+public checkout and this machine’s configuration in separate Git repositories
+under your home directory.
 
-1. Back up the installed configuration before editing it.
+```text
+~/.nix/
+├── goggin-os/      # Public GogginOS checkout
+└── nixos-config/   # Local NixOS configuration
+```
 
-   ```sh
-   sudo cp -a /etc/nixos "/etc/nixos.before-goggin-os-$(date +%Y%m%d-%H%M%S)"
-   ```
+These examples use `joe` as the username and `goggin-os` as the host output.
 
-2. Enable flakes on the installed system. If flakes already work on
-   this machine, skip this step. On a fresh non-flake installation, edit
-   `/etc/nixos/configuration.nix` with `sudoedit` and add this inside the
-   existing module body.
+1. Enable flakes if they are not already enabled. On a fresh non-flake
+   installation, use `sudoedit /etc/nixos/configuration.nix` to add this setting
+   inside the existing module body, then run `sudo nixos-rebuild switch`.
 
    ```nix
    nix.settings.experimental-features = [ "nix-command" "flakes" ];
    ```
 
-   Apply the setting before adding the GogginOS flake or Home Manager
-   configuration.
+2. As your regular user, clone GogginOS and create the separate host repo.
+   Copy the installer configuration so the original stays available in
+   `/etc/nixos`. If your installation already uses a flake, also copy its
+   `flake.nix`, `flake.lock` if present, and any additional local modules,
+   preserving their relative paths.
 
    ```sh
-   sudo nixos-rebuild switch
+   mkdir -p "$HOME/.nix/nixos-config"
+   nix-shell -p git --run 'git clone https://github.com/joegoggin/goggin-os.git "$HOME/.nix/goggin-os"'
+   cd "$HOME/.nix/nixos-config"
+   cp /etc/nixos/configuration.nix /etc/nixos/hardware-configuration.nix .
+   nix-shell -p git --run 'git init -b main'
+   printf '/result\n/result-*\n' > .gitignore
    ```
 
-3. Clone GogginOS as your regular user. Use a GitHub account with access to
-   the repository if prompted.
-
-   ```sh
-   nix-shell -p git --run 'git clone https://github.com/joegoggin/goggin-os.git "$HOME/goggin-os"'
-   ```
-
-4. Create `/etc/nixos/flake.nix` with `sudoedit`. If your installation already
-   uses a flake, merge the GogginOS input and module into its existing host
-   output and use that output name in the rebuild commands. Replace
-   `/home/joe/goggin-os` with the absolute path to your clone. The `path:`
-   input reads the checkout directly, including uncommitted changes.
+3. Create `~/.nix/nixos-config/flake.nix`. If you copied an existing flake,
+   merge the GogginOS input and module into its host output and use that
+   output name in the rebuild commands. Replace `/home/joe/.nix/goggin-os`
+   with the absolute path to your checkout. The `path:` input includes
+   uncommitted changes in that checkout.
 
    ```nix
    {
        inputs = {
-           goggin-os.url = "path:/home/joe/goggin-os";
+           goggin-os.url = "path:/home/joe/.nix/goggin-os";
            nixpkgs.follows = "goggin-os/nixpkgs";
        };
 
@@ -67,7 +68,7 @@ username and `goggin-os` as the flake output name.
    }
    ```
 
-5. Edit `/etc/nixos/configuration.nix` with `sudoedit`. Add `inputs` to the
+4. Edit `~/.nix/nixos-config/configuration.nix`. Add `inputs` to the
    existing module arguments, for example `{ config, pkgs, inputs, ... }:`.
    Add the following inside the existing module body and replace `joe`
    with your installed username.
@@ -86,16 +87,20 @@ username and `goggin-os` as the flake output name.
    For a terminal-only setup, add `goggin-os.hyprland.enable = false;` and
    `goggin-os.docker.enable = false;` to the NixOS module body.
 
-6. Build the configuration, then activate it once the build succeeds.
-   Keep the generated
-   `/etc/nixos/flake.lock` to reproduce the same dependency versions.
+5. Stage the host files so Nix can see them in the Git-backed flake.
+   Build as your regular user and keep the generated lock file in the host
+   repo. Activate after the build succeeds.
 
    ```sh
-   sudo nixos-rebuild build --flake /etc/nixos#goggin-os
-   sudo nixos-rebuild switch --flake /etc/nixos#goggin-os
+   cd "$HOME/.nix/nixos-config"
+   nix-shell -p git --run 'git add .'
+   nix flake lock
+   nix-shell -p git --run 'git add flake.lock'
+   nixos-rebuild build --flake "$HOME/.nix/nixos-config#goggin-os"
+   sudo nixos-rebuild switch --flake "$HOME/.nix/nixos-config#goggin-os"
    ```
 
-7. Sign out and back in as the configured user. Run `nvim --version` and
+6. Sign out and back in as the configured user. Run `nvim --version` and
    `yazi --version` to verify the default Home Manager tools. If Hyprland
    is enabled, select its UWSM session from your graphical login screen,
    or run `uwsm start hyprland.desktop` from a local text console. NixOS
@@ -103,8 +108,8 @@ username and `goggin-os` as the flake output name.
 
 If you need to restore the previous system generation, run
 `sudo nixos-rebuild switch --rollback` or select the previous generation
-in the boot menu. Use the backup from step 1 to recover the original
-configuration files.
+in the boot menu. The original configuration files are available under
+`/etc/nixos`.
 
 ## Module contexts and layout
 
@@ -258,12 +263,12 @@ The consumer flake follows the shared system Nixpkgs input:
 
 ```nix
 inputs = {
-    goggin-os.url = "git+file:///ABSOLUTE/PATH/TO/goggin-os?ref=main";
+    goggin-os.url = "path:/home/joe/.nix/goggin-os";
     nixpkgs.follows = "goggin-os/nixpkgs";
 };
 
 outputs = inputs@{ nixpkgs, goggin-os, ... }: {
-    nixosConfigurations.my-host = nixpkgs.lib.nixosSystem {
+    nixosConfigurations.goggin-os = nixpkgs.lib.nixosSystem {
         specialArgs = { inherit inputs; };
         modules = [ goggin-os.nixosModules.default ./configuration.nix ];
     };
@@ -530,27 +535,24 @@ files and returns failure if changes were needed; use `nix flake check` when the
 checkout must remain untouched, since its formatting check runs on a copy.
 
 A module-only flake passing checks does not prove a consumer system builds.
-Validate the actual local NixOS integration without updating its lock or switching:
+Validate the local NixOS integration without updating its lock or switching:
 
 ```sh
 nix build --no-link --no-write-lock-file \
-    --override-input goggin-os path:/ABSOLUTE/PATH/TO/goggin-os \
-    /ABSOLUTE/PATH/TO/local-config#nixosConfigurations.my-host.config.system.build.toplevel
+    "$HOME/.nix/nixos-config#nixosConfigurations.goggin-os.config.system.build.toplevel"
 ```
 
 ## Applying changes, updates, and recovery
 
-The existing local `git+file` input pins a committed revision on `main`. Commit
-shared changes before updating that consumer input:
+Review changes in the shared checkout, refresh the local host flake’s
+`goggin-os` input, then build and activate. Record the resulting lock file
+changes in the host repo.
 
 ```sh
-cd ~/goggin-os
-git diff
-git add .
-git commit -m "Describe the configuration change"
-nix flake update goggin-os --flake ~/local-config
-sudo nixos-rebuild build --flake ~/local-config#my-host
-sudo nixos-rebuild switch --flake ~/local-config#my-host
+git -C "$HOME/.nix/goggin-os" diff
+nix flake update goggin-os --flake "$HOME/.nix/nixos-config"
+nixos-rebuild build --flake "$HOME/.nix/nixos-config#goggin-os"
+sudo nixos-rebuild switch --flake "$HOME/.nix/nixos-config#goggin-os"
 ```
 
 For standalone Home Manager, update `goggin-os` in its consumer flake, rebuild
