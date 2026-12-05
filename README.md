@@ -44,13 +44,14 @@ username and `goggin-os` as the flake output name.
 
 4. Create `/etc/nixos/flake.nix` with `sudoedit`. If your installation already
    uses a flake, merge the GogginOS input and module into its existing host
-   output and use that output name in the rebuild commands. Replace `/home/joe/goggin-os` with the absolute path to
-   your clone.
+   output and use that output name in the rebuild commands. Replace
+   `/home/joe/goggin-os` with the absolute path to your clone. The `path:`
+   input reads the checkout directly, including uncommitted changes.
 
    ```nix
    {
        inputs = {
-           goggin-os.url = "git+file:///home/joe/goggin-os?ref=main";
+           goggin-os.url = "path:/home/joe/goggin-os";
            nixpkgs.follows = "goggin-os/nixpkgs";
        };
 
