@@ -64,7 +64,7 @@ context that owns the feature. The Hyprland option exists in both contexts:
 | NixOS | `goggin-os.hyprland.enable` | `true` | System Hyprland, XWayland, and UWSM |
 | NixOS | `goggin-os.docker.enable` | `true` | Docker engine and Docker Compose |
 | Home Manager | `goggin-os.hyprland.enable` | `false` standalone | Linux desktop, Ghostty, Fuzzel, clipboard tools, and UWSM |
-| Home Manager | `goggin-os.development.enable` | `true` | Language tools and Rust source-path environment variable |
+| Home Manager | `goggin-os.development.enable` | `true` | OpenAI Codex CLI, language tools, and Rust source-path environment variable |
 | Home Manager | `goggin-os.zsh.enable` | `true` | Zsh, completion, Git plugin, autosuggestions, and syntax highlighting |
 | Home Manager | `goggin-os.zsh.prompt.enable` | `true` | Powerlevel10k prompt within the configured Zsh feature |
 | Home Manager | `goggin-os.yazi.enable` | `true` | Yazi, plugins, dependencies, and Bash integration |

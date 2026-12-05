@@ -73,18 +73,24 @@ let
     };
     default = evaluate { };
     tests = [
-        (paths default.home.packages == paths (lib.concatMap (name: expected.${name}) names))
+        (
+            paths default.home.packages
+            == paths ([ pkgs.codex ] ++ lib.concatMap (name: expected.${name}) names)
+        )
         (disabled.home.packages == [ ])
         (disabled.home.sessionVariables == { })
         (
             paths replaced.home.packages == paths [
+                pkgs.codex
                 pkgs.hello
                 pkgs.ripgrep
             ]
         )
         (customSources.home.sessionVariables.RUST_SRC_PATH == "/custom/rust/library")
     ]
-    ++ map (name: paths selected.${name}.home.packages == paths expected.${name}) names
+    ++ map (
+        name: paths selected.${name}.home.packages == paths ([ pkgs.codex ] ++ expected.${name})
+    ) names
     ++ map (name: (selected.${name}.home.sessionVariables ? RUST_SRC_PATH) == (name == "rust")) names;
 in
 assert lib.assertMsg (lib.all (x: x) tests) "Development consumer interface failed";
