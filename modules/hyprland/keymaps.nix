@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ config, lib, pkgs, ... }:
 let
     lua = lib.generators.mkLuaInline;
     toLua = lib.generators.toLua { };
@@ -10,9 +10,50 @@ let
             action
         ];
     };
+    volume = pkgs.writeShellApplication {
+        name = "hyprland-volume";
+        runtimeInputs = [ pkgs.wireplumber pkgs.util-linux config.services.swayosd.package ];
+        text = ''
+            export LC_ALL=C
+            exec 9>"$XDG_RUNTIME_DIR/hyprland-volume.lock"
+            flock 9
+
+            sink=@DEFAULT_AUDIO_SINK@
+            case "$1" in
+                up) wpctl set-volume --limit 1.0 "$sink" 5%+ ;;
+                down) wpctl set-volume --limit 1.0 "$sink" 5%- ;;
+                mute) wpctl set-mute "$sink" toggle ;;
+                *) exit 2 ;;
+            esac
+
+            status=$(wpctl get-volume "$sink")
+            [[ $status =~ ^Volume:[[:space:]]([0-9]+)\.([0-9]{2})([[:space:]]\[MUTED\])?$ ]] || exit 1
+            percent=$((10#''${BASH_REMATCH[1]} * 100 + 10#''${BASH_REMATCH[2]}))
+            percent=$((percent > 100 ? 100 : percent))
+            printf -v progress '%d.%02d' "$((percent / 100))" "$((percent % 100))"
+            label="$percent%"
+            icon="sink-volume-high-symbolic"
+            if [[ -n ''${BASH_REMATCH[3]} ]]; then
+                label=Muted
+                icon="sink-volume-muted-symbolic"
+                progress=0.0
+            fi
+            swayosd-client --custom-progress "$progress" --custom-progress-text "$label" --custom-icon "$icon"
+        '';
+    };
+    volumeBind = key: action: repeating: {
+        _args = [
+            key
+            (call "dsp.exec_cmd" "${lib.getExe volume} ${action}")
+            { inherit repeating; }
+        ];
+    };
 in
 {
     wayland.windowManager.hyprland.settings.bind = [
+        (volumeBind "XF86AudioRaiseVolume" "up" true)
+        (volumeBind "XF86AudioLowerVolume" "down" true)
+        (volumeBind "XF86AudioMute" "mute" false)
         (bind "ALT + Return" (call "dsp.exec_cmd" "ghostty"))
         (bind "ALT + Space" (call "dsp.exec_cmd" "fuzzel"))
         (bind "ALT + V" (call "dsp.exec_cmd" "vivaldi"))

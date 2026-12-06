@@ -118,10 +118,12 @@ let
             desktop.config.home-manager.users.desktop-test.wayland.windowManager.hyprland.settings.monitor.mode
             == "preferred"
         )
-        (
-            builtins.length desktop.config.home-manager.users.desktop-test.wayland.windowManager.hyprland.settings.bind
-            == 36
+        (lib.all
+            (key: lib.any (bind: builtins.head bind._args == key)
+                desktop.config.home-manager.users.desktop-test.wayland.windowManager.hyprland.settings.bind)
+            [ "XF86AudioRaiseVolume" "XF86AudioLowerVolume" "XF86AudioMute" "SUPER + X" ]
         )
+        desktop.config.home-manager.users.desktop-test.services.swayosd.enable
         (
             builtins.length desktop.config.home-manager.users.desktop-test.wayland.windowManager.hyprland.settings.on._args
             == 2

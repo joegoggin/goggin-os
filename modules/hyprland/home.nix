@@ -43,6 +43,7 @@ in
 
             programs.ghostty.enable = lib.mkDefault true;
             programs.fuzzel.enable = lib.mkDefault true;
+            services.swayosd.enable = lib.mkDefault true;
             home.packages = with pkgs; [
                 wl-clipboard
                 uwsm
