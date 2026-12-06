@@ -1,4 +1,9 @@
-{ config, lib, ... }:
+{
+    config,
+    lib,
+    pkgs,
+    ...
+}:
 let
     cfg = config.goggin-os.theme;
     colorRoles = {
@@ -129,5 +134,10 @@ in
             description = "Resolved wallpaper; null disables wallpaper management.";
         };
     };
-    config.goggin-os.theme.themes.everforest = import ../../themes/everforest;
+    config = {
+        goggin-os.theme.themes.everforest = import ../../themes/everforest;
+        dconf.settings."org/gnome/desktop/interface".color-scheme = lib.mkIf (
+            cfg.enable && pkgs.stdenv.hostPlatform.isLinux
+        ) (lib.mkDefault "prefer-${cfg.polarity}");
+    };
 }

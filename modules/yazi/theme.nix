@@ -8,7 +8,6 @@ in
     config = lib.mkIf (theme.enable && config.programs.yazi.enable) {
         programs.yazi.theme =
             defaults {
-                app.overall.bg = c.background;
                 spot = {
                     border.fg = c.blue;
                     title.fg = c.blue;
@@ -215,6 +214,18 @@ in
                 };
             }
             // {
+                icon.prepend_conds = lib.mkDefault [
+                    {
+                        "if" = "dir & !link & !orphan & !sticky & !dummy & hovered";
+                        text = "";
+                        fg = c.primary;
+                    }
+                    {
+                        "if" = "dir & !link & !orphan & !sticky & !dummy";
+                        text = "";
+                        fg = c.primary;
+                    }
+                ];
                 filetype.rules = lib.mkDefault [
                     {
                         mime = "image/*";
@@ -230,7 +241,7 @@ in
                     }
                     {
                         url = "*/";
-                        fg = c.blue;
+                        fg = c.primary;
                     }
                     {
                         url = "*";

@@ -71,8 +71,13 @@ let
             accent = "#000010";
         };
     };
-    override = all { goggin-os.theme.colors.green = "#ABCDEF"; };
+    override = all {
+        goggin-os.theme.colors.green = "#ABCDEF";
+        goggin-os.theme.colors.primary = "#123456";
+    };
+    polarityOverride = all { goggin-os.theme.polarity = "light"; };
     native = all {
+        dconf.settings."org/gnome/desktop/interface".color-scheme = "default";
         programs.ghostty.settings.background = "#010203";
         programs.nixvim.colorschemes.base16.colorscheme.base00 = "#010203";
         programs.yazi.theme.mgr.cwd.fg = "#010203";
@@ -108,6 +113,7 @@ let
             builtins.deepSeq (mkHome [ modules.theme ] extra).config.goggin-os.theme.colors true
         )).success;
     c = home: home.config;
+    desktopPolarity = home: (c home).dconf.settings."org/gnome/desktop/interface".color-scheme or null;
     palette = home: (c home).programs.nixvim.colorschemes.base16.colorscheme;
     report = home: builtins.unsafeDiscardStringContext home.activationPackage.drvPath;
     expectedBase16 = {
@@ -157,6 +163,22 @@ let
             ]
         )
         ((c default).programs.yazi.theme.mgr.cwd.fg == base.colors.cyan)
+        (!(lib.hasAttrByPath [ "app" "overall" "bg" ] (c default).programs.yazi.theme))
+        (builtins.any (
+            rule: (rule.url or null) == "*/" && rule.fg == (c override).goggin-os.theme.colors.primary
+        ) (c override).programs.yazi.theme.filetype.rules)
+        ((c override).programs.yazi.theme.icon.prepend_conds == [
+            {
+                "if" = "dir & !link & !orphan & !sticky & !dummy & hovered";
+                text = "";
+                fg = "#123456";
+            }
+            {
+                "if" = "dir & !link & !orphan & !sticky & !dummy";
+                text = "";
+                fg = "#123456";
+            }
+        ])
         (lib.hasSuffix "/wallpaper.png" (toString (c default).goggin-os.theme.wallpaper))
         ((c custom).programs.ghostty.settings.background == [ "#123456" ])
         ((palette custom).base0B == "#123456")
@@ -201,6 +223,11 @@ let
         })
     ]
     ++ lib.optionals linux [
+        (desktopPolarity default == "prefer-dark")
+        (desktopPolarity custom == "prefer-light")
+        (desktopPolarity polarityOverride == "prefer-light")
+        (desktopPolarity native == "default")
+        (desktopPolarity disabled == null)
         ((c default).programs.fuzzel.settings.colors.background == "2D353Bff")
         ((c custom).programs.fuzzel.settings.colors.background == "123456ff")
         ((c override).programs.fuzzel.settings.colors.border == "ABCDEFff")
