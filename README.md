@@ -788,19 +788,16 @@ switcher.
 ### Palette-matched mouse cursors
 
 The Linux Hyprland desktop generates a complete mouse cursor set from the resolved
-palette, using the sharp arrow and standard context shapes from
-[Bibata Original](https://github.com/ful1e5/Bibata_Cursor). Fill defaults to
-`foreground`, outline to `background`, and the activity accent to `green`. Everforest
-therefore uses cream, dark gray, and green. Custom themes automatically receive
-matching cursors, including when individual palette colors are overridden.
+palette. Custom themes automatically receive matching cursors, including when
+individual palette colors are overridden.
 
 ```nix
 {
     goggin-os.theme.cursor = {
         size = 24; # logical pixels; default
         # Optional independent color overrides:
-        fill = "#D3C6AA";
-        outline = "#2D353B";
+        fill = "#2D353B";
+        outline = "#D3C6AA";
         accent = "#A7C080";
     };
 }
@@ -814,9 +811,12 @@ application imports and macOS do not install cursor assets. Native
 GTK and X11 applications use the same pointer theme. Hyprland uses Xcursor
 rather than requiring a second set of Hyprcursor assets.
 
-Cursor themes are built reproducibly from Nixpkgs' pinned Bibata source, with
-upstream hotspots, animation frames, aliases, and license retained. Generated
-names contain a color hash so theme changes do not reuse stale cached cursors.
+GogginOS draws a macOS-inspired cursor set with a dark fill and a light outline.
+Dark schemes use their background color for the fill and foreground for the
+outline. Light schemes reverse those roles. Busy and progress cursors use the
+scheme's green accent by default. The build uses the pinned Bibata manifest for
+cursor sizes, aliases, and animation timing. Generated theme names hash the
+artwork and palette so changes refresh cached cursors.
 Activation updates running Hyprland sessions after the assets are linked; when
 no session is running, the settings apply at the next login. Applications that
 cache cursors may need to be reopened. The default arrow still changes to text,

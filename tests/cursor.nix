@@ -30,9 +30,20 @@ let
             green = "#AABBCC";
         };
     };
+    light = mkHome {
+        goggin-os.theme = {
+            polarity = "light";
+            colors = {
+                foreground = "#29313A";
+                background = "#F5F1E8";
+            };
+        };
+    };
     override = mkHome {
         goggin-os.theme.cursor = {
             fill = "#112233";
+            outline = "#DDEEFF";
+            accent = "#778899";
             size = 32;
         };
     };
@@ -54,10 +65,12 @@ let
     pointerEnabled = x: ((pointer x).enable or false);
     report = x: builtins.unsafeDiscardStringContext x.activationPackage.drvPath;
     tests = [
-        ((c default).goggin-os.theme.cursor.fill == "#D3C6AA")
-        ((c custom).goggin-os.theme.cursor.fill == "#123456")
-        ((c custom).goggin-os.theme.cursor.outline == "#654321")
+        ((c default).goggin-os.theme.cursor.fill == "#2D353B")
+        ((c custom).goggin-os.theme.cursor.fill == "#654321")
+        ((c custom).goggin-os.theme.cursor.outline == "#123456")
         ((c custom).goggin-os.theme.cursor.accent == "#AABBCC")
+        ((c light).goggin-os.theme.cursor.fill == "#29313A")
+        ((c light).goggin-os.theme.cursor.outline == "#F5F1E8")
         ((c override).goggin-os.theme.cursor.size == 32)
         (!pointerEnabled disabled)
         (!pointerEnabled themeDisabled)
@@ -70,14 +83,16 @@ let
                 ((pointer default).size == 24)
                 (
                     (pointer default).package.palette == {
-                        fill = "#D3C6AA";
-                        outline = "#2D353B";
+                        fill = "#2D353B";
+                        outline = "#D3C6AA";
                         accent = "#A7C080";
                     }
                 )
                 ((pointer custom).name != (pointer default).name)
-                ((pointer custom).package.palette.fill == "#123456")
+                ((pointer custom).package.palette.fill == "#654321")
                 ((pointer override).package.palette.fill == "#112233")
+                ((pointer override).package.palette.outline == "#DDEEFF")
+                ((pointer override).package.palette.accent == "#778899")
                 ((pointer override).size == 32)
                 ((pointer native).name == "Vanilla-DMZ")
                 ((pointer native).size == 48)

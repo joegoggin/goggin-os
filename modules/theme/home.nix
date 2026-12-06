@@ -114,12 +114,12 @@ in
             };
             fill = lib.mkOption {
                 type = lib.types.strMatching "#[0-9a-fA-F]{6}";
-                default = cfg.colors.foreground;
+                default = if cfg.polarity == "dark" then cfg.colors.background else cfg.colors.foreground;
                 description = "Mouse cursor fill color.";
             };
             outline = lib.mkOption {
                 type = lib.types.strMatching "#[0-9a-fA-F]{6}";
-                default = cfg.colors.background;
+                default = if cfg.polarity == "dark" then cfg.colors.foreground else cfg.colors.background;
                 description = "Mouse cursor outline color.";
             };
             accent = lib.mkOption {
