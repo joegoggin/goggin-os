@@ -18,6 +18,7 @@ in
         ./monitors.nix
         ./keymaps.nix
         ./startup.nix
+        ./waybar.nix
     ];
 
     # Standalone Home Manager defaults to portable tools only. NixOS supplies
