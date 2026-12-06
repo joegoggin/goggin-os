@@ -17,6 +17,13 @@ let
             modules = [
                 module
                 {
+                    options.programs.codex = {
+                        enable = lib.mkEnableOption "Codex";
+                        settings = lib.mkOption {
+                            type = (pkgs.formats.toml { }).type;
+                            default = { };
+                        };
+                    };
                     options.home.packages = lib.mkOption {
                         type = lib.types.listOf lib.types.package;
                         default = [ ];
@@ -75,13 +82,16 @@ let
     tests = [
         (
             paths default.home.packages
-            == paths ([ pkgs.codex ] ++ lib.concatMap (name: expected.${name}) names)
+            == paths (lib.concatMap (name: expected.${name}) names)
         )
+        (default.programs.codex.enable)
+        (default.programs.codex.settings.tui.alternate_screen == "never")
+        (!disabled.programs.codex.enable)
+        (disabled.programs.codex.settings == { })
         (disabled.home.packages == [ ])
         (disabled.home.sessionVariables == { })
         (
             paths replaced.home.packages == paths [
-                pkgs.codex
                 pkgs.hello
                 pkgs.ripgrep
             ]
@@ -89,7 +99,7 @@ let
         (customSources.home.sessionVariables.RUST_SRC_PATH == "/custom/rust/library")
     ]
     ++ map (
-        name: paths selected.${name}.home.packages == paths ([ pkgs.codex ] ++ expected.${name})
+        name: paths selected.${name}.home.packages == paths expected.${name}
     ) names
     ++ map (name: (selected.${name}.home.sessionVariables ? RUST_SRC_PATH) == (name == "rust")) names;
 in

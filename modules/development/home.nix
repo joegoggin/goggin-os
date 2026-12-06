@@ -1,7 +1,6 @@
 {
     config,
     lib,
-    pkgs,
     ...
 }:
 {
@@ -11,5 +10,10 @@
         default = true;
     };
 
-    config.home.packages = lib.mkIf config.goggin-os.development.enable [ pkgs.codex ];
+    config.programs.codex = {
+        enable = lib.mkDefault config.goggin-os.development.enable;
+        settings = lib.mkIf config.goggin-os.development.enable {
+            tui.alternate_screen = lib.mkDefault "never";
+        };
+    };
 }
