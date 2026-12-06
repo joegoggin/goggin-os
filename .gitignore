@@ -16,3 +16,5 @@ id_rsa
 /local-config/
 hardware-configuration.nix
 vm-ssh-key.pub
+
+/flake.lock
