@@ -45,9 +45,20 @@ in
             programs.fuzzel.enable = lib.mkDefault true;
             services.swayosd.enable = lib.mkDefault true;
             home.packages = with pkgs; [
+                bluetui
                 wl-clipboard
                 uwsm
             ];
+
+            xdg.desktopEntries.bluetui =
+                lib.mkIf (config.programs.ghostty.enable && config.programs.ghostty.package != null)
+                    {
+                        name = "Bluetooth";
+                        exec = "${lib.getExe config.programs.ghostty.package} -e ${lib.getExe pkgs.bluetui}";
+                        terminal = false;
+                        icon = "bluetooth";
+                        categories = [ "Settings" ];
+                    };
         })
     ];
 }
