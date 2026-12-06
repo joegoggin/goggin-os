@@ -71,6 +71,7 @@
                         self.homeManagerModules.hyprland
                         self.homeManagerModules.nixvim
                         self.homeManagerModules.yazi
+                        self.homeManagerModules.tmux
                         self.homeManagerModules.development
                         self.homeManagerModules.zsh
                         ./modules/home.nix
@@ -78,6 +79,7 @@
                 };
                 ghostty = ./modules/ghostty/home.nix;
                 yazi = ./modules/yazi/home.nix;
+                tmux = ./modules/tmux/home.nix;
                 development = ./modules/development/home.nix;
                 nixvim = {
                     key = "goggin-os/home/nixvim";

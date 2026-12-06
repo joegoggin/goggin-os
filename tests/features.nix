@@ -48,6 +48,20 @@ let
         modules.yazi
         { programs.yazi.settings.mgr.show_hidden = false; }
     ];
+    tmux = mkHome [ modules.tmux ];
+    tmuxDisabled = mkHome [
+        modules.tmux
+        { goggin-os.tmux.enable = false; }
+    ];
+    tmuxCustom = mkHome [
+        modules.tmux
+        { goggin-os.theme.colors.primary = "#123456"; }
+    ];
+    tmuxUnstyled = mkHome [
+        modules.tmux
+        { goggin-os.theme.enable = false; }
+    ];
+    tmuxConfig = home: home.config.xdg.configFile."tmux/tmux.conf".text;
     development = mkHome [ modules.development ];
     desktop = mkHome [ modules.hyprland ];
     default = mkHome [ modules.default ];
@@ -57,12 +71,20 @@ let
         modules.ghostty
         modules.nixvim
         modules.yazi
+        modules.tmux
         modules.development
         modules.hyprland
     ];
     paths = home: lib.sort builtins.lessThan (map (p: p.outPath) home.config.home.packages);
     mappings = home: map (m: { inherit (m) mode key; }) home.config.programs.nixvim.keymaps;
     tests = [
+        tmux.config.programs.tmux.enable
+        default.config.programs.tmux.enable
+        (!tmuxDisabled.config.programs.tmux.enable)
+        (!(tmuxDisabled.config.xdg.configFile ? "tmux/tmux.conf"))
+        (lib.hasInfix "bg=#123456" (tmuxConfig tmuxCustom))
+        (lib.hasInfix "status-style \"default\"" (tmuxConfig tmuxUnstyled))
+        (tmuxConfig default == tmuxConfig combined)
         ghostty.config.programs.ghostty.enable
         (!ghostty.config.wayland.windowManager.hyprland.enable)
         (!(lib.hasAttrByPath [ "goggin-os" "hyprland" ] ghostty.config))

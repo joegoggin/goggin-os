@@ -80,6 +80,7 @@ let
         (lib.any (package: package.outPath == pkgs.hello.outPath) c.home.packages)
         (!(builtins.elem "<leader>ff" (keys p.keymaps)))
         (!(builtins.elem "<c-h>" (keys p.keymaps)))
+        (!(builtins.elem "<c-\\>" (keys p.keymaps)))
         (builtins.elem "<c-s>" (keys p.keymaps))
     ];
     report = home: builtins.unsafeDiscardStringContext home.activationPackage.drvPath;

@@ -10,6 +10,7 @@
                     "<c-j>"
                     "<c-k>"
                     "<c-l>"
+                    "<c-\\>"
                 ])
             )
             [
@@ -264,6 +265,16 @@
                     action = "<cmd>TmuxNavigateRight<cr>";
                     options = {
                         desc = "Focus Split Right";
+                        remap = false;
+                    };
+                }
+
+                {
+                    mode = "n";
+                    key = "<c-\\>";
+                    action = "<cmd>TmuxNavigatePrevious<cr>";
+                    options = {
+                        desc = "Focus Previous Split or Pane";
                         remap = false;
                     };
                 }
