@@ -37,6 +37,7 @@
     # The native enable option gates installation and generated user files.
     config.programs.nixvim = {
         enable = lib.mkDefault config.goggin-os.nixvim.enable;
+        nixpkgs.useGlobalPackages = lib.mkDefault true;
         defaultEditor = lib.mkDefault true;
         # The pinned Nixvim flake does not publish optional manual docs for
         # every platform. Test that capability instead of hard-coding a CPU.

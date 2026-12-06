@@ -7,7 +7,7 @@ consumer configuration, outside this repository.
 
 ## Install GogginOS on a fresh NixOS system
 
-Start with a bootable NixOS 26.05 installation on x86-64 or ARM64, a working
+Start with a bootable NixOS installation on x86-64 or ARM64, a working
 network connection, and a regular user account with sudo access. Keep the
 public checkout and this machine’s configuration in separate Git repositories
 under your home directory.
@@ -53,7 +53,8 @@ These examples use `joe` as the username and `goggin-os` as the host output.
    {
        inputs = {
            goggin-os.url = "path:/home/joe/.nix/goggin-os";
-           nixpkgs.follows = "goggin-os/nixpkgs";
+           nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+           goggin-os.inputs.nixpkgs.follows = "nixpkgs";
        };
 
        outputs = inputs@{ nixpkgs, goggin-os, ... }: {
@@ -152,7 +153,7 @@ modules/
     lsp/
       default.nix           # Language-module imports
       shared.nix            # Common LSP setup, diagnostics, and attachment keys
-      *.nix                 # Language settings; SCSS includes its pinned package
+      *.nix                 # Language settings; CSS and SCSS use cssls
 ```
 
 `home.nix` and `nixos.nix` are descriptive filenames, not special Nix syntax.
@@ -195,8 +196,11 @@ experimental features in its Nix configuration. In your own flake:
 {
     inputs = {
         goggin-os.url = "git+file:///ABSOLUTE/PATH/TO/goggin-os?ref=main";
-        nixpkgs.follows = "goggin-os/nixpkgs";
-        home-manager.follows = "goggin-os/home-manager";
+        nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+        goggin-os.inputs.nixpkgs.follows = "nixpkgs";
+        home-manager.url = "github:nix-community/home-manager";
+        home-manager.inputs.nixpkgs.follows = "nixpkgs";
+        goggin-os.inputs.home-manager.follows = "home-manager";
     };
 
     outputs = { goggin-os, nixpkgs, home-manager, ... }: {
@@ -259,12 +263,14 @@ Enabling this desktop on macOS produces a clear assertion failure.
 
 ## NixOS integration
 
-The consumer flake follows the shared system Nixpkgs input:
+The consumer selects Nixpkgs. GogginOS uses that package set for application
+defaults, including its Home Manager and Nixvim integrations.
 
 ```nix
 inputs = {
     goggin-os.url = "path:/home/joe/.nix/goggin-os";
-    nixpkgs.follows = "goggin-os/nixpkgs";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    goggin-os.inputs.nixpkgs.follows = "nixpkgs";
 };
 
 outputs = inputs@{ nixpkgs, goggin-os, ... }: {
@@ -310,6 +316,19 @@ home-manager.users.joe.goggin-os = {
     nixvim.enable = false;
 };
 ```
+
+### Migrating an existing host
+
+Give the host its own Nixpkgs input and make GogginOS follow it as shown above.
+If you previously imported the native Home Manager and Nixvim modules alongside
+the GogginOS aggregates, remove those duplicate imports. The aggregates supply
+both integrations and install their default packages, including development
+tools and Codex. Remove duplicate package entries from your host configuration
+and keep your existing state versions.
+
+The editor uses Nixvim’s `cssls` for CSS, SCSS, and Less. It uses the same
+`vscode-langservers-extracted` package as ESLint. Remove any old host-local
+Some Sass import when switching to the shared default.
 
 ## Consumer customization
 
@@ -492,13 +511,8 @@ platform-capability default, including the fallback on Intel macOS.
 - **Local names:** `let ... in` binds names inside one expression. `inherit name`
   is shorthand for `name = name`; `inherit (pkgs) lib` selects a named attribute.
   `with pkgs; [ ... ]` keeps package lists readable without hiding option names.
-- **Packages:** the SCSS module uses `mkDerivation (finalAttrs: { ... })` so the
-  package can refer to its own final name/version. A fixed source hash makes the
-  download reproducible. Its wrapper uses `lib.getExe pkgs.nodejs` to reference
-  the selected Node executable without relying on the user's PATH.
-- **Dependency pins:** `flake.lock` records exact revisions. Home Manager follows
-  the root Nixpkgs input. Nixvim intentionally retains its own compatible pin;
-  matching branch names alone do not guarantee identical library revisions.
+- **Dependency pins:** the host lock selects the package set. Home Manager and
+  Nixvim follow that same Nixpkgs input.
 
 ## Formatting and validation
 
@@ -563,9 +577,11 @@ For standalone Home Manager, update `goggin-os` in its consumer flake, rebuild
 its activation package, and activate it instead. Never automatically raise
 `home.stateVersion` or `system.stateVersion` when updating dependencies.
 
-To update shared pins, run `nix flake update nixpkgs home-manager` in this repo,
-review the lock diff, run checks, and commit. Update Nixvim separately when
-intended. Its own Nixpkgs pin can change as part of that update.
+Run `nix flake update nixpkgs` in the consumer flake to update its package set.
+GogginOS supplies default Home Manager and Nixvim revisions. Consumers that
+choose their own can define those inputs, make each follow their Nixpkgs, and
+set `goggin-os.inputs.home-manager.follows = "home-manager";` or
+`goggin-os.inputs.nixvim.follows = "nixvim";`.
 
 Back up application configuration before Home Manager takes ownership. Keep
 credentials, mutable authentication state, and machine-specific files outside

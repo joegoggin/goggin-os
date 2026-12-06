@@ -51,6 +51,7 @@ let
     pointerDisabled = mkHome { home.pointerCursor.enable = false; };
     c = x: x.config;
     pointer = x: (c x).home.pointerCursor;
+    pointerEnabled = x: ((pointer x).enable or false);
     report = x: builtins.unsafeDiscardStringContext x.activationPackage.drvPath;
     tests = [
         ((c default).goggin-os.theme.cursor.fill == "#D3C6AA")
@@ -58,9 +59,9 @@ let
         ((c custom).goggin-os.theme.cursor.outline == "#654321")
         ((c custom).goggin-os.theme.cursor.accent == "#AABBCC")
         ((c override).goggin-os.theme.cursor.size == 32)
-        ((pointer disabled) == null)
-        ((pointer themeDisabled) == null)
-        ((pointer desktopDisabled) == null)
+        (!pointerEnabled disabled)
+        (!pointerEnabled themeDisabled)
+        (!pointerEnabled desktopDisabled)
     ]
     ++ (
         if linux then
@@ -95,7 +96,7 @@ let
                 ((c default).home.activation.gogginCursor.data != "")
             ]
         else
-            [ ((pointer default) == null) ]
+            [ (!pointerEnabled default) ]
     );
 in
 assert lib.assertMsg (lib.all (x: x) tests) "Palette-matched cursor configuration failed";

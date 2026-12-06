@@ -35,15 +35,19 @@ in
             ];
         }
     ]
-    ++ lib.concatLists (lib.mapAttrsToList (key: direction: [
-        (bind "ALT + ${key}" (call "dsp.focus" { inherit direction; }))
-        (bind "ALT + SHIFT + ${key}" (call "dsp.window.move" { inherit direction; }))
-    ]) {
-        H = "left";
-        J = "down";
-        K = "up";
-        L = "right";
-    })
+    ++ lib.concatLists (
+        lib.mapAttrsToList
+            (key: direction: [
+                (bind "ALT + ${key}" (call "dsp.focus" { inherit direction; }))
+                (bind "ALT + SHIFT + ${key}" (call "dsp.window.move" { inherit direction; }))
+            ])
+            {
+                H = "left";
+                J = "down";
+                K = "up";
+                L = "right";
+            }
+    )
     ++ lib.concatMap (workspace: [
         (bind "SUPER + ${toString workspace}" (call "dsp.focus" { inherit workspace; }))
         (bind "SUPER + SHIFT + ${toString workspace}" (call "dsp.window.move" { inherit workspace; }))

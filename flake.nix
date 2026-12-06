@@ -2,11 +2,11 @@
     description = "GogginOS portable Home Manager and NixOS configuration";
 
     inputs = {
-        nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
-        nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
-        nixvim.url = "github:nix-community/nixvim/nixos-26.05";
+        nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+        nixvim.url = "github:nix-community/nixvim";
+        nixvim.inputs.nixpkgs.follows = "nixpkgs";
         home-manager = {
-            url = "github:nix-community/home-manager/release-26.05";
+            url = "github:nix-community/home-manager";
             inputs.nixpkgs.follows = "nixpkgs";
         };
     };
@@ -15,7 +15,6 @@
         {
             self,
             nixpkgs,
-            nixpkgs-unstable,
             home-manager,
             nixvim,
             ...
@@ -41,18 +40,12 @@
                         exec treefmt --walk filesystem --tree-root . --config-file ${./treefmt.toml} "$@"
                     '';
                 };
-            codexOverlay = final: _prev: {
-                codex = nixpkgs-unstable.legacyPackages.${final.system}.codex;
-            };
         in
         {
-            overlays.codex = codexOverlay;
 
             nixosModules = {
                 default = {
                     key = "goggin-os/nixos/default";
-                    nixpkgs.overlays = [ self.overlays.codex ];
-                    home-manager.useGlobalPkgs = true;
                     imports = [
                         self.nixosModules.hyprland
                         self.nixosModules.docker

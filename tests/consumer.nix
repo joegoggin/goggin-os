@@ -74,6 +74,8 @@ let
         (keys n.keymaps == [ "<leader>ff" ])
         ((n.keymapsOnEvents.LspAttach or [ ]) == [ ])
         n.lsp.servers.pyright.enable
+        n.lsp.servers.cssls.enable
+        (n.lsp.servers.cssls.package.outPath == n.lsp.servers.eslint.package.outPath)
         (!(lib.any (package: package.outPath == pkgs.python3.outPath) c.home.packages))
         (lib.any (package: package.outPath == pkgs.hello.outPath) c.home.packages)
         (!(builtins.elem "<leader>ff" (keys p.keymaps)))
