@@ -3,7 +3,9 @@
 {
     polarity = "dark";
     wallpaper = ./wallpaper.png;
-    colors = {
+    colors = rec {
+        primary = green;
+        secondary = blue;
         background = "#2D353B";
         surface = "#343F44";
         selection = "#3D484D";

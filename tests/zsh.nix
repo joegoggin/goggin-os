@@ -23,7 +23,7 @@ let
     default = mkHome { };
     custom = mkHome {
         goggin-os.theme.colors = {
-            blue = "#123456";
+            primary = "#123456";
             background = "#112233";
             foreground = "#ABCDEF";
         };
@@ -31,7 +31,9 @@ let
     named = mkHome {
         goggin-os.theme = {
             name = "custom";
-            themes.custom.colors = lib.mapAttrs (_: _: "#234567") (import ../themes/everforest).colors;
+            themes.custom.colors = (import ../themes/everforest).colors // {
+                primary = "#8844AA";
+            };
         };
     };
     native = mkHome {
@@ -57,11 +59,26 @@ let
         (!(c default).programs.bash.enable)
         (!((c default).goggin-os ? yazi))
         (!((c default).goggin-os ? development))
-        (lib.hasInfix "POWERLEVEL9K_DIR_BACKGROUND='#7FBBB3'" (prompt default))
+        (lib.hasInfix "POWERLEVEL9K_DIR_BACKGROUND='#A7C080'" (prompt default))
         (lib.hasInfix "POWERLEVEL9K_DIR_BACKGROUND='#123456'" (prompt custom))
         (lib.hasInfix "POWERLEVEL9K_OS_ICON_FOREGROUND='#112233'" (prompt custom))
         (lib.hasInfix "meta='%F{#ABCDEF}'" (prompt custom))
-        (lib.hasInfix "POWERLEVEL9K_DIR_BACKGROUND='#234567'" (prompt named))
+        (lib.hasInfix "POWERLEVEL9K_DIR_BACKGROUND='#8844AA'" (prompt named))
+        (lib.hasInfix "POWERLEVEL9K_STATUS_OK_FOREGROUND='#A7C080'" (prompt named))
+        (lib.all
+            (
+                key:
+                lib.hasInfix "POWERLEVEL9K_DIR_${key}='#2D353B'" (prompt default)
+                && lib.hasInfix "POWERLEVEL9K_DIR_${key}='#112233'" (prompt custom)
+                && lib.hasInfix "POWERLEVEL9K_DIR_${key}='0'" (prompt themeDisabled)
+            )
+            [
+                "FOREGROUND"
+                "SHORTENED_FOREGROUND"
+                "ANCHOR_FOREGROUND"
+            ]
+        )
+        (lib.hasInfix "POWERLEVEL9K_DIR_ANCHOR_BOLD=true" (prompt default))
         (lib.hasInfix "POWERLEVEL9K_TRANSIENT_PROMPT=always" (prompt default))
         (lib.hasInfix "POWERLEVEL9K_INSTANT_PROMPT=verbose" (prompt default))
         (lib.hasInfix "POWERLEVEL9K_TIME_FORMAT='%D{%I:%M:%S %p}'" (prompt default))
@@ -77,9 +94,9 @@ let
         (!((c disabled).xdg.configFile ? "goggin-os/zsh/p10k.zsh"))
         (!(c nativeDisabled).programs.zsh.enable)
         (!((c nativeDisabled).xdg.configFile ? "goggin-os/zsh/p10k.zsh"))
-        (lib.hasInfix "POWERLEVEL9K_DIR_BACKGROUND='4'" (prompt themeDisabled))
+        (lib.hasInfix "POWERLEVEL9K_DIR_BACKGROUND='2'" (prompt themeDisabled))
         (lib.hasInfix "meta='%F{7}'" (prompt themeDisabled))
-        (!(lib.hasInfix "#7FBBB3" (prompt themeDisabled)))
+        (!(lib.hasInfix "#A7C080" (prompt themeDisabled)))
     ];
     syntaxCheck =
         pkgs.runCommand "zsh-prompt-syntax-check"

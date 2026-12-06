@@ -65,6 +65,34 @@ let
             home.stateVersion = "26.05";
         };
     };
+    shells =
+        (mkSystem [ modules.default ] {
+            users.defaultUserShell = pkgs.fish;
+            programs.fish.enable = true;
+            users.users = {
+                managed.isNormalUser = true;
+                preferred = {
+                    isNormalUser = true;
+                    shell = pkgs.bashInteractive;
+                };
+                disabled.isNormalUser = true;
+                unmanaged.isNormalUser = true;
+            };
+            home-manager.users =
+                let
+                    zsh = {
+                        imports = [ homeModules.zsh ];
+                        home.stateVersion = "26.05";
+                    };
+                in
+                {
+                    managed = zsh;
+                    preferred = zsh;
+                    disabled = zsh // {
+                        goggin-os.zsh.enable = false;
+                    };
+                };
+        }).config.users.users;
     user = default.config.home-manager.users.feature-test;
     packages =
         system: lib.sort builtins.lessThan (map (p: p.outPath) system.config.environment.systemPackages);
@@ -103,6 +131,10 @@ let
         (desktop.config.home-manager.users.desktop-test.programs.ghostty.settings.font-size == [ 16 ])
         (!(desktop.config.home-manager.users.desktop-test.programs.ghostty.settings ? background))
         (!desktop.config.virtualisation.docker.enable)
+        (shells.managed.shell.outPath == pkgs.zsh.outPath)
+        (shells.preferred.shell.outPath == pkgs.bashInteractive.outPath)
+        (shells.disabled.shell.outPath == pkgs.fish.outPath)
+        (shells.unmanaged.shell.outPath == pkgs.fish.outPath)
         user.programs.nixvim.enable
         (!user.wayland.windowManager.hyprland.enable)
         (!user.programs.ghostty.enable)

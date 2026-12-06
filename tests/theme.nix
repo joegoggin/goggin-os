@@ -42,7 +42,12 @@ let
             name = "custom";
             themes.custom = {
                 polarity = "light";
-                colors = lib.mapAttrs (_: _: "#123456") base.colors;
+                colors = lib.mapAttrs (_: _: "#123456") (
+                    builtins.removeAttrs base.colors [
+                        "primary"
+                        "secondary"
+                    ]
+                );
             };
         };
     };
@@ -124,6 +129,10 @@ let
         base0F = "#E69875";
     };
     tests = [
+        ((c default).goggin-os.theme.colors.primary == "#A7C080")
+        ((c default).goggin-os.theme.colors.secondary == "#7FBBB3")
+        ((c custom).goggin-os.theme.colors.primary == (c custom).goggin-os.theme.colors.green)
+        ((c custom).goggin-os.theme.colors.secondary == (c custom).goggin-os.theme.colors.blue)
         ((c default).programs.ghostty.settings.background == [ base.colors.background ])
         (builtins.length (c default).programs.ghostty.settings.palette == 16)
         (palette default == expectedBase16)

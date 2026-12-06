@@ -757,7 +757,13 @@ to change. Colors must include all 16 named colors in `#RRGGBB` format:
 | `cyan` | Cyan/aqua, paths and hints |
 | `blue` | Blue, directories and information |
 | `purple` | Purple, keywords and media |
+| `primary` | Main theme accent, used for the Powerlevel10k directory block |
+| `secondary` | Supporting theme accent |
 | `accent` | Additional syntax accent |
+
+Named palettes that omit `primary` or `secondary` inherit their own `green`
+or `blue`, respectively. Everforest uses green as its primary and blue as its
+secondary. Override either role through `goggin-os.theme.colors`.
 
 The readable names are the public theme interface. Older `base00`–`base0F`
 keys are no longer accepted in theme definitions or `goggin-os.theme.colors`.
@@ -868,19 +874,16 @@ by default. Existing Yazi and Zoxide Zsh integration is retained when those
 features are enabled. No personal aliases, fzf setup, Mac-specific paths, SDK
 configuration, or mutable version managers are imported.
 
-Configuring Zsh through Home Manager does not change an account's login shell.
-The GogginOS NixOS aggregate enables system Zsh support and completion paths;
-set the account shell in your consumer configuration:
+The GogginOS NixOS aggregate defaults normal accounts to Zsh when their
+integrated Home Manager profile enables the GogginOS Zsh feature and both
+system and Home Manager Zsh support are enabled. The default takes precedence
+over `users.defaultUserShell` and per-user `lib.mkDefault` values. To choose a
+different shell for an account, use a direct assignment such as
+`users.users.joe.shell = pkgs.bashInteractive;`.
 
-```nix
-{ pkgs, ... }:
-{
-    users.users.joe.shell = pkgs.zsh;
-}
-```
-
-An independent Home Manager consumer on NixOS must also set the system option
-`programs.zsh.enable = true`. Other operating systems manage the account's
+Standalone Home Manager users on NixOS must enable system Zsh support with
+`programs.zsh.enable = true` and set their account shell explicitly.
+Other operating systems manage the account's
 login shell separately. Existing terminal and SSH sessions keep their current
 shell; open a new session after activation. Back up any existing shell files
 before Home Manager takes ownership. Your Mac's original Zsh files are not

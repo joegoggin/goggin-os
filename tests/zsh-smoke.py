@@ -19,7 +19,8 @@ with tempfile.TemporaryDirectory(prefix="goggin-zsh-") as directory:
     rc = root / "test.zshrc"
     rc.write_text(Path(source_rc).read_text().replace(declared_home, str(root)))
     repository = root / "repository"
-    repository.mkdir()
+    nested = repository / "long-parent-directory" / "long-middle-directory" / "long-final-directory"
+    nested.mkdir(parents=True)
     env = os.environ.copy()
     env.update({
         "TERM": "xterm-256color", "COLORTERM": "truecolor",
@@ -27,7 +28,7 @@ with tempfile.TemporaryDirectory(prefix="goggin-zsh-") as directory:
         "ZSH_CACHE_DIR": str(root / ".cache/oh-my-zsh"),
         "ZSH_COMPDUMP": str(root / "zcompdump"),
         "XDG_CACHE_HOME": str(root / ".cache"),
-        "ZSH_TEST_RC": str(rc), "ZSH_TEST_REPOSITORY": str(repository),
+        "ZSH_TEST_NESTED": str(nested), "ZSH_TEST_RC": str(rc), "ZSH_TEST_REPOSITORY": str(repository),
         "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null",
     })
     subprocess.run(["git", "init", "-q", "-b", "goggin-prompt-test", str(repository)], env=env, check=True)
@@ -72,8 +73,13 @@ with tempfile.TemporaryDirectory(prefix="goggin-zsh-") as directory:
         expect("✘")
         send("true")
         expect("✔")
-        send('[[ $POWERLEVEL9K_DIR_BACKGROUND == "#7FBBB3" && $POWERLEVEL9K_TRANSIENT_PROMPT == always && ${+functions[my_git_formatter]} == 1 && ${+functions[_zsh_autosuggest_start]} == 1 && ${+functions[_zsh_highlight]} == 1 ]] || { print -r -- "__GOGGIN_FAILED__"; exit 1; }; print -r -- "__GOGGIN_STATE_OK__"')
+        send('[[ $POWERLEVEL9K_DIR_BACKGROUND == "#A7C080" && $POWERLEVEL9K_TRANSIENT_PROMPT == always && ${+functions[my_git_formatter]} == 1 && ${+functions[_zsh_autosuggest_start]} == 1 && ${+functions[_zsh_highlight]} == 1 ]] || { print -r -- "__GOGGIN_FAILED__"; exit 1; }; print -r -- "__GOGGIN_STATE_OK__"')
         expect("__GOGGIN_STATE_OK__\r\n")
+        fcntl.ioctl(master, termios.TIOCSWINSZ, struct.pack("HHHH", 32, 65, 0, 0))
+        send('cd "$ZSH_TEST_NESTED"')
+        expect("long-final-directory")
+        assert b"48;2;167;192;128m" in transcript
+        assert b"38;2;45;53;59m" in transcript
         send("exit")
         assert child.wait(timeout=10) == 0
         output = transcript.decode(errors="replace")

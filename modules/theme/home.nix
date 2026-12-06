@@ -17,6 +17,8 @@ let
         cyan = "Paths, hints, and cyan/aqua accents.";
         blue = "Directories, information, and blue accents.";
         purple = "Keywords, media, and purple accents.";
+        primary = "Main theme accent.";
+        secondary = "Supporting theme accent.";
         accent = "Additional syntax accent used by the Base16 editor integration.";
     };
     colorOptions = lib.mapAttrs (
@@ -26,7 +28,19 @@ let
             description = "${role} Color as #RRGGBB.";
         }
     ) colorRoles;
-    paletteType = lib.types.submodule { options = colorOptions; };
+    paletteType = lib.types.submodule (
+        { config, ... }:
+        {
+            options = colorOptions // {
+                primary = colorOptions.primary // {
+                    default = config.green;
+                };
+                secondary = colorOptions.secondary // {
+                    default = config.blue;
+                };
+            };
+        }
+    );
     themeType = lib.types.submodule {
         options = {
             colors = lib.mkOption {

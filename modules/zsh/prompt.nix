@@ -31,9 +31,13 @@ let
         "255" = "foregroundBright";
     };
     indices = builtins.attrNames colorSlots;
-    prompt = builtins.replaceStrings (map (index: "@color_${index}@") indices) (map (
-        index: if theme.enable then c.${colorSlots.${index}} else index
-    ) indices) (builtins.readFile ./p10k.zsh.in);
+    prompt =
+        builtins.replaceStrings ((map (index: "@color_${index}@") indices) ++ [ "@color_primary@" ])
+            (
+                (map (index: if theme.enable then c.${colorSlots.${index}} else index) indices)
+                ++ [ (if theme.enable then c.primary else "2") ]
+            )
+            (builtins.readFile ./p10k.zsh.in);
 in
 {
     config = lib.mkMerge [
