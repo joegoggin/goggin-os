@@ -242,7 +242,7 @@ let
         )
         (
             (c override).wayland.windowManager.hyprland.settings.config.general.col.active_border
-            == "rgba(ABCDEFff)"
+            == "rgba(123456ff)"
         )
         (
             (c native).wayland.windowManager.hyprland.settings.config.general.col.active_border

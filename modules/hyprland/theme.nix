@@ -20,7 +20,7 @@ in
             )
             {
                 wayland.windowManager.hyprland.settings.config.general.col = {
-                    active_border = lib.mkDefault "rgba(${rgba c.green})";
+                    active_border = lib.mkDefault "rgba(${rgba c.primary})";
                     inactive_border = lib.mkDefault "rgba(${rgba c.muted})";
                 };
                 programs.fuzzel.settings.colors = lib.mkIf config.programs.fuzzel.enable (
