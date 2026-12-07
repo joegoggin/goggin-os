@@ -44,6 +44,35 @@
         nixpkgs.useGlobalPackages = lib.mkDefault true;
         defaultEditor = lib.mkDefault true;
         plugins.markview.enable = lib.mkDefault true;
+        plugins.treesitter = {
+            enable = lib.mkDefault true;
+            highlight.enable = lib.mkDefault true;
+            grammarPackages = lib.mkDefault (
+                with config.programs.nixvim.plugins.treesitter.package.builtGrammars;
+                [
+                    bash
+                    css
+                    dockerfile
+                    elixir
+                    html
+                    javascript
+                    json
+                    lua
+                    markdown
+                    markdown_inline
+                    nix
+                    python
+                    rust
+                    scss
+                    sql
+                    toml
+                    tsx
+                    typescript
+                    yaml
+                ]
+            );
+            languageRegister.yaml = [ "yaml.docker-compose" ];
+        };
         # The pinned Nixvim flake does not publish optional manual docs for
         # every platform. Test that capability instead of hard-coding a CPU.
         enableMan = lib.mkDefault (
