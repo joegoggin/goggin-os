@@ -13,6 +13,7 @@
         ./core/keymaps.nix
         ./plugins/tmux-navigator.nix
         ./plugins/telescope.nix
+        ./plugins/yazi.nix
         ./lsp
         ./plugins/completion.nix
         ./plugins/formatting.nix
@@ -27,6 +28,9 @@
             default = true;
         };
         lsp.enable = lib.mkEnableOption "the shared LSP attachment mappings" // {
+            default = true;
+        };
+        yazi.enable = lib.mkEnableOption "the shared Yazi mappings" // {
             default = true;
         };
         telescope.enable = lib.mkEnableOption "the shared Telescope mappings" // {

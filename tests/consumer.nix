@@ -26,6 +26,7 @@ let
             core.enable = false;
             lsp.enable = false;
             telescope.enable = false;
+            yazi.enable = false;
         };
         programs.git.enable = false;
         programs.nixvim = {
@@ -46,6 +47,7 @@ let
     disabledPlugins = mkHome {
         programs.nixvim.plugins = {
             telescope.enable = false;
+            yazi.enable = false;
             none-ls.enable = false;
             tmux-navigator.enable = false;
         };
@@ -78,6 +80,10 @@ let
         (n.lsp.servers.cssls.package.outPath == n.lsp.servers.eslint.package.outPath)
         (!(lib.any (package: package.outPath == pkgs.python3.outPath) c.home.packages))
         (lib.any (package: package.outPath == pkgs.hello.outPath) c.home.packages)
+        n.plugins.yazi.enable
+        (n.globals.loaded_netrwPlugin == 1)
+        (!(p.globals ? loaded_netrwPlugin))
+        (!(builtins.elem "<leader>ee" (keys p.keymaps)))
         (!(builtins.elem "<leader>ff" (keys p.keymaps)))
         (!(builtins.elem "<c-h>" (keys p.keymaps)))
         (!(builtins.elem "<c-\\>" (keys p.keymaps)))
