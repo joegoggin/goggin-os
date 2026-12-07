@@ -254,6 +254,24 @@ UWSM. The shared bindings expect a UWSM-managed session; launch it with
 `uwsm start hyprland.desktop`. Home Manager's separate Hyprland systemd
 integration stays disabled because UWSM owns session lifetime.
 
+Set `goggin-os.hyprland.monitors` to configure your outputs. List one to four
+outputs from left to right. The order determines the monitor shortcuts and
+`position` controls the display layout.
+
+```nix
+goggin-os.hyprland.monitors = [
+    { output = "DP-1"; mode = "preferred"; position = "0x0"; scale = 1; }
+    { output = "DP-2"; mode = "preferred"; position = "2560x0"; scale = 1; }
+];
+```
+
+Each output gets five workspaces. Use Alt+1 through Alt+5 to select a workspace
+on the focused monitor, or Alt+A and Alt+F to cycle. Add Shift to move the active
+window and follow it. For two monitors, Alt+U and Alt+I focus them from left to
+right. For three monitors, use U/I/O, and for four use Y/U/I/O. Add Shift to send
+the window to another monitor while keeping focus on the source. An empty
+monitor list uses automatic single-monitor setup.
+
 The host distribution must supply a working graphical login/session setup,
 GPU drivers, logind/seat access, D-Bus, a systemd user session, and the required
 portal/policy integration. Home Manager installs user packages and configuration;

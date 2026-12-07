@@ -1,4 +1,9 @@
-{ config, lib, pkgs, ... }:
+{
+    config,
+    lib,
+    pkgs,
+    ...
+}:
 let
     lua = lib.generators.mkLuaInline;
     toLua = lib.generators.toLua { };
@@ -12,7 +17,11 @@ let
     };
     volume = pkgs.writeShellApplication {
         name = "hyprland-volume";
-        runtimeInputs = [ pkgs.wireplumber pkgs.util-linux config.services.swayosd.package ];
+        runtimeInputs = [
+            pkgs.wireplumber
+            pkgs.util-linux
+            config.services.swayosd.package
+        ];
         text = ''
             export LC_ALL=C
             exec 9>"$XDG_RUNTIME_DIR/hyprland-volume.lock"
@@ -88,9 +97,5 @@ in
                 K = "up";
                 L = "right";
             }
-    )
-    ++ lib.concatMap (workspace: [
-        (bind "SUPER + ${toString workspace}" (call "dsp.focus" { inherit workspace; }))
-        (bind "SUPER + SHIFT + ${toString workspace}" (call "dsp.window.move" { inherit workspace; }))
-    ]) (lib.range 1 9);
+    );
 }

@@ -44,6 +44,54 @@ let
         development = home.config.goggin-os.development.enable;
         desktop = home.config.wayland.windowManager.hyprland.enable;
     };
+    workspaceSettings = home: home.config.wayland.windowManager.hyprland.settings;
+    workspaceBar = home: home.config.programs.waybar.settings.mainBar."hyprland/workspaces";
+    workspaceLayoutTest =
+        keys:
+        let
+            count = builtins.length keys;
+            outputs = map (index: "DP-${toString index}") (lib.range 1 count);
+            home = mkHome {
+                goggin-os.hyprland = {
+                    enable = true;
+                    monitors = map (output: { inherit output; }) outputs;
+                };
+            };
+            settings = workspaceSettings home;
+            expectedKeys = lib.remove null keys;
+            monitorBinds = lib.filter (
+                bind:
+                builtins.elem (builtins.head bind._args) [
+                    "ALT + Y"
+                    "ALT + U"
+                    "ALT + I"
+                    "ALT + O"
+                ]
+            ) settings.bind;
+            expectedSlots = lib.imap0 (index: output: {
+                name = output;
+                value = lib.range (index * 5 + 1) (index * 5 + 5);
+            }) outputs;
+        in
+        valid home
+        && map (monitor: monitor.output) settings.monitor == outputs ++ [ "" ]
+        && map (bind: builtins.head bind._args) monitorBinds == map (key: "ALT + ${key}") expectedKeys
+        &&
+            map (bind: (builtins.elemAt bind._args 1).expr) monitorBinds
+            == map (output: "hl.dsp.focus(" + lib.generators.toLua { } { monitor = output; } + ")") (
+                lib.optionals (expectedKeys != [ ]) outputs
+            )
+        &&
+            settings.workspace_rule == lib.concatMap (
+                group:
+                map (id: {
+                    workspace = toString id;
+                    monitor = group.name;
+                    default = id == builtins.head group.value;
+                    persistent = true;
+                }) group.value
+            ) expectedSlots
+        && (workspaceBar home).persistent-workspaces == builtins.listToAttrs expectedSlots;
     tests = [
         (valid default)
         (valid withoutDevelopment)
@@ -73,6 +121,44 @@ let
         (if isLinux then desktop.config.programs.ghostty.settings.font-size == [ 18.0 ] else true)
         (if isLinux then valid desktop else !(builtins.tryEval desktop.activationPackage.drvPath).success)
         (if isLinux then desktop.config.wayland.windowManager.hyprland.package != null else true)
+    ]
+    ++ lib.optionals isLinux [
+        (
+            map (rule: rule.workspace) (workspaceSettings desktop).workspace_rule == [
+                "1"
+                "2"
+                "3"
+                "4"
+                "5"
+            ]
+        )
+        (
+            (workspaceBar desktop).persistent-workspaces == {
+                "*" = [
+                    1
+                    2
+                    3
+                    4
+                    5
+                ];
+            }
+        )
+        (workspaceLayoutTest [ null ])
+        (workspaceLayoutTest [
+            "U"
+            "I"
+        ])
+        (workspaceLayoutTest [
+            "U"
+            "I"
+            "O"
+        ])
+        (workspaceLayoutTest [
+            "Y"
+            "U"
+            "I"
+            "O"
+        ])
     ];
 in
 assert lib.assertMsg (lib.all (test: test) tests) "GogginOS Home Manager portability tests failed";
