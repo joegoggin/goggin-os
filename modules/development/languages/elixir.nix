@@ -14,9 +14,9 @@ in
         };
         packages = lib.mkOption {
             type = lib.types.listOf lib.types.package;
-            default = with pkgs; [
-                elixir
-                erlang
+            default = [
+                pkgs.beamPackages.elixir
+                pkgs.beamPackages.erlang
             ];
             description = "Packages installed for elixir when development and this language are enabled. Assign a list to replace this language's defaults; use home.packages for additions.";
         };

@@ -54,8 +54,8 @@ let
             stdenv.cc
         ];
         elixir = [
-            elixir
-            erlang
+            beamPackages.elixir
+            beamPackages.erlang
         ];
         scss = [ dart-sass ];
     };
