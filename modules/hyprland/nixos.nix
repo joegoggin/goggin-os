@@ -19,6 +19,8 @@ in
             xwayland.enable = lib.mkDefault true;
         };
 
+        security.pam.services.hyprlock = lib.mkIf cfg.enable { };
+
         nixpkgs.config.allowUnfreePackages = lib.optional cfg.enable "vivaldi";
         environment.systemPackages = lib.mkIf cfg.enable [ pkgs.vivaldi ];
 
@@ -32,6 +34,7 @@ in
                 # profile-specific settings. optionalAttrs omits unknown options.
                 config = lib.optionalAttrs (lib.hasAttrByPath [ "goggin-os" "hyprland" "enable" ] options) {
                     goggin-os.hyprland.enable = lib.mkDefault cfg.enable;
+                    goggin-os.hyprland.lock.enable = lib.mkDefault cfg.enable;
                     wayland.windowManager.hyprland = lib.mkIf cfg.enable {
                         package = lib.mkDefault null;
                         portalPackage = lib.mkDefault null;

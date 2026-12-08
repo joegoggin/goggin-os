@@ -35,6 +35,15 @@ let
         };
     };
     desktop = mkHome { goggin-os.hyprland.enable = true; };
+    lockedDesktop = mkHome {
+        goggin-os.hyprland = {
+            enable = true;
+            lock = {
+                enable = true;
+                idleTimeoutSeconds = 60;
+            };
+        };
+    };
     valid = home: lib.all (assertion: assertion.assertion) home.config.assertions;
     summarize = home: {
         # Force activation evaluation to catch unavailable packages and conflicts.
@@ -117,6 +126,15 @@ let
         minimal.config.programs.git.enable
         minimal.config.programs.gh.enable
         (if isLinux then desktop.config.programs.ghostty.enable else true)
+        (!desktop.config.programs.hyprlock.enable)
+        (!desktop.config.services.hypridle.enable)
+        (if isLinux then valid lockedDesktop else true)
+        (
+            if isLinux then
+                (builtins.head lockedDesktop.config.services.hypridle.settings.listener).timeout == 60
+            else
+                true
+        )
         (if isLinux then !desktop.config.programs.foot.enable else true)
         (if isLinux then desktop.config.programs.ghostty.settings.font-size == [ 18.0 ] else true)
         (if isLinux then valid desktop else !(builtins.tryEval desktop.activationPackage.drvPath).success)

@@ -246,6 +246,16 @@ Home Manager. Its usual location is
 changing session variables. Personal Git identity belongs in the consumer's
 `programs.git.settings.user`.
 
+### Locking the Hyprland session
+
+On NixOS, press **Super+L** to lock. The session also locks after 15 minutes
+of inactivity and before suspend. Unlock with your login password.
+Set `goggin-os.hyprland.lock.idleTimeoutSeconds` in Home Manager to adjust
+the idle timeout, or set `goggin-os.hyprland.lock.enable = false` to opt out.
+
+Standalone Home Manager users can set `goggin-os.hyprland.lock.enable = true`
+after configuring the host's `hyprlock` PAM service for password authentication.
+
 ### Optional desktop on standalone Linux
 
 Set `goggin-os.hyprland.enable = true` in the Home Manager configuration. It

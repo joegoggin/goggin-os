@@ -93,6 +93,8 @@ let
                     };
                 };
         }).config.users.users;
+    desktopUser = desktop.config.home-manager.users.desktop-test;
+    idle = desktopUser.services.hypridle.settings;
     user = default.config.home-manager.users.feature-test;
     packages =
         system: lib.sort builtins.lessThan (map (p: p.outPath) system.config.environment.systemPackages);
@@ -102,6 +104,14 @@ let
         (!(docker.options ? home-manager))
         (lib.any (p: p.outPath == pkgs.hello.outPath) docker.config.environment.systemPackages)
         desktop.config.programs.hyprland.enable
+        (desktop.config.security.pam.services ? hyprlock)
+        (!(docker.config.security.pam.services ? hyprlock))
+        desktopUser.programs.hyprlock.enable
+        desktopUser.services.hypridle.enable
+        (idle.general.inhibit_sleep == 3)
+        (idle.general.before_sleep_cmd == idle.general.lock_cmd)
+        ((builtins.head idle.listener).timeout == 900)
+        ((builtins.head idle.listener).on-timeout == idle.general.lock_cmd)
         (
             desktop.config.home-manager.users.desktop-test.wayland.windowManager.hyprland.settings.config.general.gaps_in
             == 12
@@ -119,9 +129,19 @@ let
             == "preferred"
         )
         (lib.all
-            (key: lib.any (bind: builtins.head bind._args == key)
-                desktop.config.home-manager.users.desktop-test.wayland.windowManager.hyprland.settings.bind)
-            [ "XF86AudioRaiseVolume" "XF86AudioLowerVolume" "XF86AudioMute" "SUPER + X" ]
+            (
+                key:
+                lib.any (
+                    bind: builtins.head bind._args == key
+                ) desktop.config.home-manager.users.desktop-test.wayland.windowManager.hyprland.settings.bind
+            )
+            [
+                "XF86AudioRaiseVolume"
+                "XF86AudioLowerVolume"
+                "XF86AudioMute"
+                "SUPER + X"
+                "SUPER + L"
+            ]
         )
         desktop.config.home-manager.users.desktop-test.services.swayosd.enable
         (
