@@ -14,6 +14,7 @@
         ./plugins/tmux-navigator.nix
         ./plugins/telescope.nix
         ./plugins/lualine.nix
+        ./plugins/bufferline.nix
         ./plugins/yazi.nix
         ./lsp
         ./plugins/completion.nix
