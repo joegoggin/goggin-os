@@ -13,6 +13,7 @@
         ./core/keymaps.nix
         ./plugins/tmux-navigator.nix
         ./plugins/telescope.nix
+        ./plugins/lualine.nix
         ./plugins/yazi.nix
         ./lsp
         ./plugins/completion.nix
