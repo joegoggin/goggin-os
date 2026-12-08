@@ -49,10 +49,12 @@
                     imports = [
                         self.nixosModules.hyprland
                         self.nixosModules.docker
+                        self.nixosModules.tailscale
                         ./modules/nixos.nix
                     ];
                 };
                 docker = ./modules/development/nixos.nix;
+                tailscale = ./modules/tailscale/nixos.nix;
                 hyprland = {
                     key = "goggin-os/nixos/hyprland";
                     imports = [
