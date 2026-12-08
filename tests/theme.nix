@@ -34,6 +34,7 @@ let
             lib.recursiveUpdate {
                 programs.ghostty.enable = true;
                 goggin-os.hyprland.enable = linux;
+                goggin-os.hyprland.lock.enable = linux;
             } extra
         );
     default = all { };
@@ -135,6 +136,28 @@ let
         base0F = "#E69875";
     };
     tests = [
+        (
+            if linux then
+                (c default).programs.hyprlock.settings.background.path == "${base.wallpaper}"
+            else
+                true
+        )
+        (
+            if linux then
+                (c override).programs.hyprlock.settings.input-field.outer_color == "rgba(123456ff)"
+            else
+                true
+        )
+        (
+            if linux then
+                (c noWallpaper).programs.hyprlock.settings.background == {
+                    monitor = "";
+                    color = "rgba(2D353Bff)";
+                }
+            else
+                true
+        )
+        (if linux then !((c disabled).programs.hyprlock.settings.background ? path) else true)
         ((c default).goggin-os.theme.colors.primary == "#A7C080")
         ((c default).goggin-os.theme.colors.secondary == "#7FBBB3")
         ((c custom).goggin-os.theme.colors.primary == (c custom).goggin-os.theme.colors.green)
