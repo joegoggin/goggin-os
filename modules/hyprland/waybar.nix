@@ -51,7 +51,6 @@ in
                             format-icons = {
                                 default = lib.mkDefault "";
                                 active = lib.mkDefault "";
-                                visible = lib.mkDefault "";
                             };
                         };
                         wireplumber = {
