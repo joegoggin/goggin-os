@@ -18,6 +18,7 @@ in
         ./monitors.nix
         ./keymaps.nix
         ./imv.nix
+        ./notifications.nix
         ./lock.nix
         ./waybar.nix
     ];

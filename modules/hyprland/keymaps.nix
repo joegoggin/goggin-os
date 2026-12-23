@@ -17,33 +17,45 @@ let
     };
     screenshotCursorSize = 32;
     cursor = config.goggin-os.theme.cursor;
-    screenshotCursor = pkgs.runCommand "goggin-os-screenshot-cursor" {
-        nativeBuildInputs = [ pkgs.librsvg pkgs.xcursorgen ];
-    } ''
-        cat > crosshair.svg <<'SVG'
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-          <path d="M16 6V26 M6 16H26" fill="none" stroke="${cursor.outline}" stroke-width="8" stroke-linecap="round"/>
-          <path d="M16 6V26 M6 16H26" fill="none" stroke="${cursor.fill}" stroke-width="4" stroke-linecap="round"/>
-        </svg>
-        SVG
-        for scale in 1 2 3 4; do
-            size=$((${toString screenshotCursorSize} * scale))
-            rsvg-convert -w "$size" -h "$size" -o "crosshair-$size.png" crosshair.svg
-            hotspot=$((size / 2))
-            printf '%s %s %s crosshair-%s.png\n' "$size" "$hotspot" "$hotspot" "$size" >> crosshair.conf
-        done
-        mkdir -p "$out/share/icons/GogginOS-Screenshot/cursors"
-        xcursorgen crosshair.conf "$out/share/icons/GogginOS-Screenshot/cursors/crosshair"
-    '';
+    screenshotNotifications = config.services.swaync.enable;
+    imv = config.programs.imv;
+    openScreenshot = imv.enable && imv.package != null;
+    screenshotCursor =
+        pkgs.runCommand "goggin-os-screenshot-cursor"
+            {
+                nativeBuildInputs = [
+                    pkgs.librsvg
+                    pkgs.xcursorgen
+                ];
+            }
+            ''
+                cat > crosshair.svg <<'SVG'
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+                  <path d="M16 6V26 M6 16H26" fill="none" stroke="${cursor.outline}" stroke-width="8" stroke-linecap="round"/>
+                  <path d="M16 6V26 M6 16H26" fill="none" stroke="${cursor.fill}" stroke-width="4" stroke-linecap="round"/>
+                </svg>
+                SVG
+                for scale in 1 2 3 4; do
+                    size=$((${toString screenshotCursorSize} * scale))
+                    rsvg-convert -w "$size" -h "$size" -o "crosshair-$size.png" crosshair.svg
+                    hotspot=$((size / 2))
+                    printf '%s %s %s crosshair-%s.png\n' "$size" "$hotspot" "$hotspot" "$size" >> crosshair.conf
+                done
+                mkdir -p "$out/share/icons/GogginOS-Screenshot/cursors"
+                xcursorgen crosshair.conf "$out/share/icons/GogginOS-Screenshot/cursors/crosshair"
+            '';
     screenshot = pkgs.writeShellApplication {
         name = "hyprland-screenshot";
-        runtimeInputs = with pkgs; [
-            coreutils
-            grim
-            slurp
-            wl-clipboard
-            xdg-user-dirs
-        ];
+        runtimeInputs =
+            with pkgs;
+            [
+                coreutils
+                grim
+                slurp
+                wl-clipboard
+                xdg-user-dirs
+            ]
+            ++ lib.optional screenshotNotifications pkgs.libnotify;
         text = ''
             if ! geometry=$(XCURSOR_PATH=${screenshotCursor}/share/icons \
                 XCURSOR_THEME=GogginOS-Screenshot XCURSOR_SIZE=${toString screenshotCursorSize} slurp) || [[ -z $geometry ]]; then
@@ -63,7 +75,25 @@ let
             grim -g "$geometry" "$image"
             trap - EXIT
 
-            wl-copy --type image/png < "$image"
+            clipboard_status=0
+            wl-copy --type image/png < "$image" || clipboard_status=$?
+        ''
+        + lib.optionalString screenshotNotifications ''
+
+            notify_args=(--app-name=Screenshot --expire-time=8000
+                --hint=boolean:transient:true --hint="string:image-path:$image")
+        ''
+        + lib.optionalString (screenshotNotifications && openScreenshot) ''
+            if action=$(notify-send "''${notify_args[@]}" --action=default=Open "Screenshot saved") &&
+                [[ $action == default && -f $image ]]; then
+                ${lib.getExe imv.package} "$image" &
+            fi
+        ''
+        + lib.optionalString (screenshotNotifications && !openScreenshot) ''
+            notify-send "''${notify_args[@]}" "Screenshot saved" || true
+        ''
+        + ''
+            exit "$clipboard_status"
         '';
     };
     volume = pkgs.writeShellApplication {
