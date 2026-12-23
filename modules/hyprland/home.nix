@@ -18,7 +18,6 @@ in
         ./monitors.nix
         ./keymaps.nix
         ./lock.nix
-        ./startup.nix
         ./waybar.nix
     ];
 

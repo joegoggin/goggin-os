@@ -145,7 +145,6 @@ modules/
     keymaps.nix
     layout.nix
     monitors.nix
-    startup.nix
   nixvim/
     home.nix                # Editor switch and explicit imports
     core/                   # Options, globals, and editor mappings
@@ -661,7 +660,7 @@ is enabled so directory history can be used with Yazi's `Z` binding.
 
 ## Ghostty
 
-The Linux Hyprland desktop enables Ghostty, launches it at login, and binds
+The Linux Hyprland desktop enables Ghostty and binds
 `Alt+Enter` to open a terminal. `Alt+Space` opens Fuzzel, and `Alt+V` opens
 Vivaldi. Standalone Home Manager users need Vivaldi on their `PATH` for the
 browser shortcut. Ghostty is the shared desktop terminal.
@@ -683,8 +682,8 @@ Home Manager supplies Ghostty's shell integration and Linux systemd/D-Bus integr
 
 Use Ghostty independently of Hyprland by importing
 `homeManagerModules.ghostty` and setting `programs.ghostty.enable = true`.
-The module owns terminal preferences; Hyprland owns its default enablement,
-startup command, and shortcut. Importing both modules is safe and does not
+The module owns terminal preferences; Hyprland owns its default enablement
+and shortcut. Importing both modules is safe and does not
 duplicate settings or packages. The independent module adds no Hyprland options
 or dependencies. Native package/platform requirements still apply; macOS
 consumers managing an externally installed Ghostty can set
