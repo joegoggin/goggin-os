@@ -32,10 +32,14 @@ let
     };
     indices = builtins.attrNames colorSlots;
     prompt =
-        builtins.replaceStrings ((map (index: "@color_${index}@") indices) ++ [ "@color_primary@" ])
+        builtins.replaceStrings
+            ((map (index: "@color_${index}@") indices) ++ [ "@color_primary@" "@color_secondary@" ])
             (
                 (map (index: if theme.enable then c.${colorSlots.${index}} else index) indices)
-                ++ [ (if theme.enable then c.primary else "2") ]
+                ++ [
+                    (if theme.enable then c.primary else "2")
+                    (if theme.enable then c.secondary else "4")
+                ]
             )
             (builtins.readFile ./p10k.zsh.in);
 in

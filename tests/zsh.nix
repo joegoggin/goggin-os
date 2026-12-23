@@ -24,6 +24,7 @@ let
     custom = mkHome {
         goggin-os.theme.colors = {
             primary = "#123456";
+            secondary = "#654321";
             background = "#112233";
             foreground = "#ABCDEF";
         };
@@ -61,6 +62,15 @@ let
         (!((c default).goggin-os ? development))
         (lib.hasInfix "POWERLEVEL9K_DIR_BACKGROUND='#A7C080'" (prompt default))
         (lib.hasInfix "POWERLEVEL9K_DIR_BACKGROUND='#123456'" (prompt custom))
+        (lib.all
+            (
+                state:
+                lib.hasInfix "POWERLEVEL9K_VCS_${state}_BACKGROUND='#7FBBB3'" (prompt default)
+                && lib.hasInfix "POWERLEVEL9K_VCS_${state}_BACKGROUND='#654321'" (prompt custom)
+                && lib.hasInfix "POWERLEVEL9K_VCS_${state}_BACKGROUND='4'" (prompt themeDisabled)
+            )
+            [ "CLEAN" "UNTRACKED" ]
+        )
         (lib.hasInfix "POWERLEVEL9K_OS_ICON_FOREGROUND='#112233'" (prompt custom))
         (lib.hasInfix "meta='%F{#ABCDEF}'" (prompt custom))
         (lib.hasInfix "POWERLEVEL9K_DIR_BACKGROUND='#8844AA'" (prompt named))
