@@ -17,6 +17,7 @@ in
         ./input.nix
         ./monitors.nix
         ./keymaps.nix
+        ./imv.nix
         ./lock.nix
         ./waybar.nix
     ];
