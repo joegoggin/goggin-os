@@ -19,6 +19,17 @@ in
             {
                 services.swaync = {
                     enable = lib.mkDefault true;
+                    package = lib.mkDefault (
+                        pkgs.swaynotificationcenter.overrideAttrs (old: {
+                            patches = (old.patches or [ ]) ++ [ ./swaync-default-action.patch ];
+                            postPatch = (old.postPatch or "") + ''
+                                # GDK includes the Wayland seat and input serial from the click.
+                                substituteInPlace src/notification/notification.vala \
+                                    --replace-fail 'app.xdg_activation.get_token (this)' \
+                                        'get_display ().get_app_launch_context ().get_startup_notify_id (null, null)'
+                            '';
+                        })
+                    );
                     style = lib.mkIf theme.enable (
                         lib.mkDefault ''
                             :root {

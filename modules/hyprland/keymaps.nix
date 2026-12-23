@@ -18,6 +18,7 @@ let
     screenshotCursorSize = 32;
     cursor = config.goggin-os.theme.cursor;
     screenshotNotifications = config.services.swaync.enable;
+    swayncClient = lib.getExe' config.services.swaync.package "swaync-client";
     imv = config.programs.imv;
     openScreenshot = imv.enable && imv.package != null;
     screenshotCursor =
@@ -166,6 +167,12 @@ in
                 { mouse = true; }
             ];
         }
+    ]
+    ++ lib.optionals (config.services.swaync.enable && config.services.swaync.package != null) [
+        (bind "SUPER + O" (
+            call "dsp.exec_cmd" "${lib.getExe pkgs.python3} ${./open-notification.py} ${swayncClient}"
+        ))
+        (bind "SUPER + D" (call "dsp.exec_cmd" "${swayncClient} --skip-wait --close-latest"))
     ]
     ++ lib.concatLists (
         lib.mapAttrsToList

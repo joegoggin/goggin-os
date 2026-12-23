@@ -19,6 +19,7 @@ in
         ./keymaps.nix
         ./imv.nix
         ./notifications.nix
+        ./codex-notifications.nix
         ./lock.nix
         ./waybar.nix
     ];
