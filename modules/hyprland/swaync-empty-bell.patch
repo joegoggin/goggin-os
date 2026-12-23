@@ -1,0 +1,31 @@
+--- a/data/ui/notifications_widget.blp
++++ b/data/ui/notifications_widget.blp
+@@ -48,9 +48,8 @@
+         ]
+ 
+         Image {
+-          pixel-size: 96;
+-          icon-name: "preferences-system-notifications-symbolic";
+-          use-fallback: true;
++          pixel-size: 32;
++          icon-name: "swaync-empty-bell-symbolic";
+         }
+ 
+         Label text_empty_label {
+--- a/data/sway_notification_center.gresource.xml
++++ b/data/sway_notification_center.gresource.xml
+@@ -1,6 +1,7 @@
+ <?xml version="1.0" encoding="UTF-8"?>
+ <gresources>
+   <gresource prefix="/org/erikreider/swaync">
++    <file preprocess="xml-stripblanks">icons/scalable/actions/swaync-empty-bell-symbolic.svg</file>
+     <file preprocess="xml-stripblanks">icons/scalable/actions/swaync-collapse-symbolic.svg</file>
+     <file preprocess="xml-stripblanks">icons/scalable/actions/swaync-close-symbolic.svg</file>
+     <file preprocess="xml-stripblanks">icons/scalable/actions/swaync-up-small-symbolic.svg</file>
+--- /dev/null
++++ b/data/icons/scalable/actions/swaync-empty-bell-symbolic.svg
+@@ -0,0 +1,4 @@
++<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
++  <path d="M7 2.35v-.6a1 1 0 0 1 2 0v.6A4.5 4.5 0 0 1 12.5 6.75v2c0 .9.45 1.6 1.15 2.2l.55.5a.6.6 0 0 1-.4 1.05H2.2a.6.6 0 0 1-.4-1.05l.55-.5C3.05 10.35 3.5 9.65 3.5 8.75v-2A4.5 4.5 0 0 1 7 2.35Z" fill="#2e3436"/>
++  <circle cx="8" cy="14.35" r="1.1" fill="#2e3436"/>
++</svg>

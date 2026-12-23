@@ -1,0 +1,40 @@
+--- a/src/notificationGroup/notificationGroup.vala
++++ b/src/notificationGroup/notificationGroup.vala
+@@ -27,6 +27,7 @@
+         private Gtk.Revealer revealer = new Gtk.Revealer ();
+         private Gtk.Image app_icon;
+         private Gtk.Label app_label;
++        private Gtk.Box controls_box;
+ 
+         private Gtk.EventControllerMotion motion_controller;
+         private Gtk.GestureClick gesture;
+@@ -78,7 +79,7 @@
+             revealer.set_transition_duration (Constants.ANIMATION_DURATION);
+ 
+             // Add top controls
+-            Gtk.Box controls_box = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 4);
++            controls_box = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 4);
+             Gtk.Box end_box = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 4);
+             end_box.set_halign (Gtk.Align.END);
+             end_box.add_css_class ("notification-group-buttons");
+@@ -128,9 +129,9 @@
+             start_box.append (app_label);
+ 
+             controls_box.prepend (start_box);
+-            controls_box.append (end_box);
+-            revealer.set_child (controls_box);
+-            box.append (revealer);
++            revealer.set_child (end_box);
++            controls_box.append (revealer);
++            box.append (controls_box);
+ 
+             set_activatable (false);
+ 
+@@ -259,6 +260,7 @@
+                 NotificationGroupState.SINLGE ? NotificationGroupState.MANY :
+                 (NotificationGroupState) group.n_children;
+ 
++            controls_box.set_visible (state == NotificationGroupState.MANY);
+             group.set_sensitive (!dismissed &&
+                                  (state < NotificationGroupState.MANY || group.is_expanded));
+ 
